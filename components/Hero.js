@@ -5,18 +5,13 @@ import { useTheme } from "next-themes";
 import { annotate, annotationGroup } from "rough-notation";
 import userData from "@constants/profile";
 
-const ROLES = [
-  "Frontend Developer.",
-  "QA Engineer.",
-  "Tournament organizer.",
-  "Copywriter.",
-];
+const ROLES = ["Web Developer.", "QA Engineer."];
 
 // Light mode marks dark text with bright highlights; dark mode uses deeper
 // shades so white text stays readable on top of them.
 const COLORS = {
-  light: ["#F59E0B", "#84CC16", "#10B981", "#60A5FA"],
-  dark: ["#B45309", "#4D7C0F", "#047857", "#1D4ED8"],
+  light: ["#F59E0B", "#84CC16"],
+  dark: ["#B45309", "#4D7C0F"],
 };
 
 function HighlightedRoles() {

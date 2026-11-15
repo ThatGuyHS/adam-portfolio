@@ -1,6 +1,8 @@
+import { track } from "@vercel/analytics";
 import React, { useState } from "react";
 import Link from "next/link";
 import ContainerBlock from "../components/ContainerBlock";
+import { ServiceIcon } from "../components/Icons";
 import { SITE_URL as siteUrl, CONTACT_FORM_ENDPOINT } from "@constants/site";
 import userData from "@constants/data";
 import { toProjectSlug } from "@lib/projectSlug";
@@ -12,28 +14,28 @@ import { toProjectSlug } from "@lib/projectSlug";
 
 const offers = [
   {
-    icon: "🧑‍💻",
+    icon: "code-bracket",
     title: "Webbutveckling",
     blurb:
       "Nya webbplatser och webbappar i React och Next.js, eller i WordPress när det passar bättre. Sajterna fungerar i mobilen, laddar snabbt och har den tekniska SEO:n på plats från start.",
     points: ["Nya webbplatser", "Webbappar & integrationer", "React/Next.js/WordPress"],
   },
   {
-    icon: "⚡",
+    icon: "bolt",
     title: "Prestanda & teknisk hälsa",
     blurb:
       "Core Web Vitals, tillgänglighet och teknisk SEO. Jag mäter, hittar det som gör sajten långsam och rättar det själv i koden.",
     points: ["Core Web Vitals", "Tillgänglighet", "Teknisk genomlysning"],
   },
   {
-    icon: "🔍",
+    icon: "magnifying-glass",
     title: "SEO & synlighet",
     blurb:
       "Sökordsstrategi, innehållsstruktur och strukturerad data för Google och AI-sök (AI Overviews, ChatGPT, Perplexity). Jag driver egna sajter och följer i Search Console vad som fungerar och inte.",
     points: ["Sökordsstrategi", "AI-sök (GEO)", "Strukturerad data"],
   },
   {
-    icon: "🛠️",
+    icon: "wrench-screwdriver",
     title: "Förvaltning & vidareutveckling",
     blurb:
       "Löpande support, nya funktioner och kvalitetssäkring av befintliga sajter. Jag har jobbat som testare sedan 2018, så det jag bygger testas innan det går live.",
@@ -107,6 +109,7 @@ function SwedishContactForm() {
         }),
       });
       if (res.ok) {
+        track("contact_submit", { form: "webbkonsult" });
         window.location.href = "/thanks";
       } else {
         setStatus("error");
@@ -361,8 +364,8 @@ export default function Webbkonsult() {
                   className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 md:p-8 shadow-lg"
                 >
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="h-12 w-12 rounded-xl bg-red-50 dark:bg-gray-900 flex items-center justify-center text-2xl">
-                      {o.icon}
+                    <div className="h-12 w-12 rounded-xl bg-red-50 dark:bg-gray-900 flex items-center justify-center text-red-700 dark:text-red-400">
+                      <ServiceIcon name={o.icon} />
                     </div>
                     <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
                       {o.title}
@@ -489,6 +492,9 @@ export default function Webbkonsult() {
                 </p>
                 <p className="text-gray-600 dark:text-gray-400">
                   Stockholm · distans i hela Sverige
+                </p>
+                <p className="text-gray-600 dark:text-gray-400">
+                  Jag fakturerar genom Adluelno.
                 </p>
                 <p className="pt-2">
                   <Link

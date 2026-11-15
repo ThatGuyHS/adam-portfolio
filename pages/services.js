@@ -1,5 +1,6 @@
 import ContainerBlock from "../components/ContainerBlock";
 import Modal from "../components/Modal";
+import { ServiceIcon } from "../components/Icons";
 import { useState } from "react";
 import Link from "next/link";
 import { SITE_URL as siteUrl } from "@constants/site";
@@ -84,9 +85,9 @@ export default function Services() {
                   <div className="flex items-start justify-between mb-6">
                     <div className="flex items-center gap-4">
                       <div
-                        className={`h-12 w-12 rounded-xl flex items-center justify-center text-2xl transition-transform duration-300 group-hover:scale-110 ${service.accent.iconBg}`}
+                        className={`h-12 w-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${service.accent.iconBg}`}
                       >
-                        {service.icon}
+                        <ServiceIcon name={service.icon} />
                       </div>
                       <div>
                         <p className="text-xs uppercase tracking-wider text-gray-600 dark:text-gray-400">
@@ -155,7 +156,7 @@ export default function Services() {
                   href="/contact"
                   className="inline-flex items-center justify-center rounded-lg border border-red-300 px-5 py-3 font-semibold text-red-700 hover:bg-red-50 dark:border-red-400/40 dark:text-red-300 dark:hover:bg-gray-700 transition-colors duration-300"
                 >
-                  Book a conversation
+                  Send a message
                 </Link>
               </div>
 
@@ -197,7 +198,7 @@ export default function Services() {
               href="/contact"
               className="rounded-lg bg-red-600 text-white px-6 py-3 font-semibold hover:bg-red-700 transition-colors duration-300"
             >
-              Contact Me
+              Contact me
             </Link>
           </div>
         </div>

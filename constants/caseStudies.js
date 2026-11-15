@@ -208,12 +208,17 @@ const caseStudies = {
         heading: "Where the data comes from",
         body: "Around 1 700 business listings were collected by script from public business directories. Most of the work went into cleaning them: dropping private individuals, removing companies that matched a search but don't store anything, and merging duplicates. On top of that, 191 places have been checked by hand against their own websites, including hall type and prices, and storage owners who email in are added the same way. The directories' own descriptions and ratings are not shown, so every listing only says what the site can back up.",
       },
+      {
+        heading: "The first season",
+        body: "The site had more than 3 000 visitors in its first season, from the launch on 30 August to mid-November 2026.",
+      },
     ],
     highlights: [
       "About 310 static pages from one Next.js codebase",
       "191 listings checked by hand against each business's own website",
       "Only published prices, plus a boat calculator built on 24 boatyards' own rates",
       "Paid listings through Stripe, with partner links marked as sponsored",
+      "More than 3 000 visitors in the first season",
     ],
   },
 };

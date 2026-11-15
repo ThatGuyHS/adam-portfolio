@@ -10,10 +10,10 @@ export default function ContainerBlock({ children, ...customMeta }) {
   const router = useRouter();
 
   const meta = {
-    title: "Adam Peleback - Frontend Developer and Esports Organizer",
-    description: "Adam Peleback is a frontend developer and software tester in Stockholm. He builds websites and web apps in React and Next.js and has worked in esports since 2017.",
+    title: "Adam Peleback | Web Developer and QA Engineer",
+    description: "Adam Peleback is a web developer and QA engineer in Stockholm. He builds websites and web apps in React and Next.js and has worked in esports since 2017.",
     image: "/og-image.png",
-    imageAlt: "Adam Peleback: frontend developer, QA engineer, esports organizer",
+    imageAlt: "Adam Peleback: web developer and QA engineer",
     type: "website",
     robots: "index, follow",
     ogLocale: "en_US",

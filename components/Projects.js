@@ -12,7 +12,7 @@ const GROUPS = [
   {
     id: "product",
     title: "Products and web apps",
-    intro: "Platforms and tools I've designed and built myself, most of them with payments.",
+    intro: "Platforms and tools I've designed and built myself.",
   },
   {
     id: "own-site",

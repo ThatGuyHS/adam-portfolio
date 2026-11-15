@@ -6,9 +6,9 @@ import { SITE_URL as siteUrl } from "@constants/site";
 export default function about() {
   return (
     <ContainerBlock
-      title="About Adam Peleback | Frontend Developer in Stockholm"
-      description="Adam Peleback is a frontend developer and software tester in Stockholm with a background in React, Next.js, QA and esports."
-      keywords="Adam Peleback, frontend developer, Next.js developer, React developer, Stockholm"
+      title="About Adam Peleback | Web Developer and QA Engineer in Stockholm"
+      description="Adam Peleback is a web developer and QA engineer in Stockholm with a background in React, Next.js, test automation and esports."
+      keywords="Adam Peleback, web developer, QA engineer, Next.js developer, React developer, Stockholm"
       structuredData={{
         "@context": "https://schema.org",
         "@type": "AboutPage",

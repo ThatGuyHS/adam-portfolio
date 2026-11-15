@@ -7,7 +7,7 @@ export default function experience() {
   return (
     <ContainerBlock
       title="Experience | Adam Peleback"
-      description="Professional experience in frontend development, QA engineering, and esports operations."
+      description="Professional experience in web development, QA engineering and esports operations."
       keywords="Adam Peleback experience, frontend engineer, QA developer, esports"
       structuredData={{
         "@context": "https://schema.org",

@@ -1,6 +1,8 @@
+import { track } from "@vercel/analytics";
 import React, { useState } from "react";
 import Link from "next/link";
 import ContainerBlock from "../components/ContainerBlock";
+import { ServiceIcon } from "../components/Icons";
 import { SITE_URL as siteUrl, CONTACT_FORM_ENDPOINT } from "@constants/site";
 import userData from "@constants/data";
 
@@ -11,28 +13,28 @@ import userData from "@constants/data";
 
 const offers = [
   {
-    icon: "🤖",
+    icon: "cpu-chip",
     title: "Testautomatisering",
     blurb:
       "Automatiserade tester som fångar regressioner innan kunderna gör det: enhetstester, integrationstester och end-to-end-flöden, byggda med verktyg som passar er stack.",
     points: ["End-to-end-tester", "Enhets- & integrationstester", "Testtäckning där det gör nytta"],
   },
   {
-    icon: "🔁",
+    icon: "arrow-path",
     title: "CI/CD & kvalitetsgrindar",
     blurb:
       "Testerna gör mest nytta när de körs vid varje ändring. Jag lägger in dem i er CI-pipeline med kvalitetsgrindar, så att ett rött bygge stoppar felet innan det hamnar i en release.",
     points: ["Tester i CI-pipelinen", "Kvalitetsgrindar före release", "Snabb återkoppling till utvecklare"],
   },
   {
-    icon: "🔍",
+    icon: "magnifying-glass",
     title: "Manuell & utforskande testning",
     blurb:
       "Allt går inte att automatisera. Jag testar era viktigaste flöden för hand, som betalning och registrering, och skriver buggrapporter som utvecklarna kan agera på direkt.",
     points: ["Kritiska användarflöden", "Utforskande testning", "Tydliga buggrapporter"],
   },
   {
-    icon: "🧭",
+    icon: "map",
     title: "Teststrategi & rådgivning",
     blurb:
       "Vad ska automatiseras först, och vad är inte värt att testa alls? På G-Loot gav jag utvecklingsteamen råd i testfrågor, och jag hjälper er ta fram en strategi som passar hur ni jobbar.",
@@ -120,6 +122,7 @@ function SwedishContactForm() {
         }),
       });
       if (res.ok) {
+        track("contact_submit", { form: "testkonsult" });
         window.location.href = "/thanks";
       } else {
         setStatus("error");
@@ -333,8 +336,8 @@ export default function Testkonsult() {
                   className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 md:p-8 shadow-lg"
                 >
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="h-12 w-12 rounded-xl bg-amber-50 dark:bg-gray-900 flex items-center justify-center text-2xl">
-                      {o.icon}
+                    <div className="h-12 w-12 rounded-xl bg-amber-50 dark:bg-gray-900 flex items-center justify-center text-amber-700 dark:text-amber-400">
+                      <ServiceIcon name={o.icon} />
                     </div>
                     <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
                       {o.title}
@@ -460,6 +463,9 @@ export default function Testkonsult() {
                 </p>
                 <p className="text-gray-600 dark:text-gray-400">
                   Stockholm · distans i hela Sverige
+                </p>
+                <p className="text-gray-600 dark:text-gray-400">
+                  Jag fakturerar genom Adluelno.
                 </p>
                 <p className="pt-2">
                   <Link

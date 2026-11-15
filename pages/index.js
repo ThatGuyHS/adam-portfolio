@@ -9,9 +9,9 @@ import caseStudies from "@constants/caseStudies";
 export default function Home({ caseStudySlugs }) {
   return (
     <ContainerBlock
-      title="Adam Peleback | Frontend Developer and Esports Organizer"
-      description="Frontend developer and software tester in Stockholm. I build websites, web apps and esports platforms in React and Next.js."
-      keywords="Adam Peleback, frontend developer, React developer, Next.js developer, esports"
+      title="Adam Peleback | Web Developer and QA Engineer"
+      description="Web developer and QA engineer in Stockholm. I build websites, web apps and esports platforms in React and Next.js, and I have tested software since 2018."
+      keywords="Adam Peleback, web developer, QA engineer, React developer, Next.js developer, esports"
       structuredData={{
         "@context": "https://schema.org",
         "@type": "WebSite",

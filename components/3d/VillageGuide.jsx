@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ServiceIcon } from "@components/Icons";
 import userData from "@constants/data";
 import services from "@constants/services";
 import { BRIDGE_STORY, DIALOGUES } from "@constants/dialogues";
@@ -175,7 +176,7 @@ export default function VillageGuide({ onEnter, canEnter, reason }) {
           {services.map((service) => (
             <li key={service.title}>
               <h3 className="font-bold text-gray-800 dark:text-white">
-                <span aria-hidden="true" className="mr-2">{service.icon}</span>
+                <ServiceIcon name={service.icon} className="mr-2 inline h-5 w-5 align-[-0.2em]" />
                 {service.title}
               </h3>
               <p className="mt-1 leading-relaxed text-gray-600 dark:text-gray-300">

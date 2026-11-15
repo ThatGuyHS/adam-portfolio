@@ -42,6 +42,29 @@ const nextConfig = {
         destination: "/projects",
         permanent: true,
       })),
+      // Removed from the list in Nov 2026.
+      ...["elnatskollen", "bokutgivningar"].map((slug) => ({
+        source: `/project/${slug}`,
+        destination: "/projects",
+        permanent: true,
+      })),
+      ...[
+        "weekend-in-paris",
+        "yrkesforsakring",
+        "cookbook-generator",
+        "salja-elbilen",
+        "promptbibliotek",
+      ].map((slug) => ({
+        source: `/project/${slug}`,
+        destination: "/projects",
+        permanent: true,
+      })),
+      // The three guide sites share one card and one case study.
+      ...["robotdammsugarguiden", "luftrenarguiden"].map((slug) => ({
+        source: `/project/${slug}`,
+        destination: "/project/robotklipparguiden",
+        permanent: true,
+      })),
     ];
   },
 };

@@ -5,9 +5,10 @@ import { normalizeImageSrc } from "@lib/projects";
 import { toProjectSlug } from "@lib/projectSlug";
 import { ExternalIcon } from "./Icons";
 
-// One project tile: screenshot and write-up link to /project/[slug]; the live
-// site gets its own link below so the two never nest. `hasCaseStudy` comes
-// from getStaticProps so the case-study texts stay out of the client bundle.
+// One project tile. With a case study, the screenshot and text link to
+// /project/[slug] and the live site gets its own link below so the two never
+// nest. `hasCaseStudy` comes from getStaticProps so the case-study texts stay
+// out of the client bundle.
 export default function ProjectCard({
   project,
   hasCaseStudy = false,
@@ -15,10 +16,17 @@ export default function ProjectCard({
   showStack = true,
 }) {
   const slug = toProjectSlug(project.title);
+  // Projects with a case study open their write-up. The rest have nothing more
+  // to read here, so the whole card goes straight to the live site.
+  const external = !hasCaseStudy && Boolean(project.link);
+  const Main = external ? "a" : Link;
+  const mainProps = external
+    ? { href: project.link, target: "_blank", rel: "noopener noreferrer" }
+    : { href: `/project/${slug}` };
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-xl dark:border-gray-700 dark:bg-gray-800">
-      <Link href={`/project/${slug}`} className="flex flex-1 flex-col">
+      <Main {...mainProps} className="flex flex-1 flex-col">
         <div className="relative aspect-[16/10] overflow-hidden border-b border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-900">
           <Image
             src={normalizeImageSrc(project.imgUrl)}
@@ -60,9 +68,15 @@ export default function ProjectCard({
               ))}
             </ul>
           )}
+          {external && (
+            <p className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-red-700 dark:text-red-400">
+              Visit live site <ExternalIcon className="h-4 w-4" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </p>
+          )}
         </div>
-      </Link>
-      {project.link && (
+      </Main>
+      {project.link && hasCaseStudy && (
         <div className="px-6 pb-6">
           <a
             href={project.link}

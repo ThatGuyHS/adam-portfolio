@@ -1,3 +1,4 @@
+import { track } from "@vercel/analytics";
 import React, { useState } from "react";
 import Link from "next/link";
 import userData from "@constants/profile";
@@ -29,6 +30,7 @@ export default function Contact() {
       });
 
       if (res.ok) {
+        track("contact_submit", { form: "contact" });
         window.location.href = "/thanks";
       } else {
         setStatus("error");

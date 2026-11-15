@@ -101,13 +101,8 @@ const STALL_THEMES = [
     id: "guides",
     sign: "The Comparison Stall",
     blurb:
-      "Buyer's guides that have to earn their traffic — content sites built to rank, load fast and actually help someone choose.",
-    titles: [
-      "Robotklipparguiden",
-      "Robotdammsugarguiden",
-      "Luftrenarguiden",
-      "Webbdoktorn",
-    ],
+      "Comparison sites that have to earn their traffic: a buying guide for robot mowers and a comparison of Swedish magazine apps.",
+    titles: ["Robotklipparguiden", "Tidningstoppen"],
   },
   {
     id: "esports",
@@ -120,7 +115,6 @@ const STALL_THEMES = [
       "Phoenix Blue",
       "Svenska Esportförbundet",
       "AoE2 Sverige",
-      "Nexus Collegiate",
     ],
   },
   {
@@ -128,20 +122,14 @@ const STALL_THEMES = [
     sign: "The Workshop Stall",
     blurb:
       "Small tools that do one job well. Most started as something I wanted to exist and couldn't find.",
-    titles: [
-      "Create Discord Bot",
-      "Cookbook generator",
-      "Book Report Template",
-      "PromptBibliotek",
-      "Cryptoskatt",
-    ],
+    titles: ["Create Discord Bot", "Cryptoskatt", "Slow Cooker Converter"],
   },
   {
-    id: "travel",
-    sign: "The Wayfarer's Stall",
+    id: "directories",
+    sign: "The Mapmaker's Stall",
     blurb:
-      "Trip planning and remote-work tools — built while travelling, for people doing the same.",
-    titles: ["Weekend in Paris", "Best Travel Route", "Remote Work Radar"],
+      "Directories built from collected data: winter storage across Sweden and an index of perfume dupes.",
+    titles: ["Vinterplatsen", "Dupe Cabinet"],
   },
   {
     id: "studio",

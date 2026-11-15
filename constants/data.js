@@ -24,46 +24,6 @@ const userData = {
         "A free calculator that converts slow cooker times on Low or High to oven times and back, and slow cooker recipes to Instant Pot. Each common cook time also has its own static page.",
     },
     {
-      title: "Sälja elbilen",
-      group: "own-site",
-      link: "https://saljaelbilen.se",
-      imgUrl: "/projects/saljaelbilen.jpg",
-      kind: "Comparison site",
-      stack: ["Next.js", "TypeScript", "Tailwind CSS"],
-      blurb:
-        "Compares the ways to sell a used EV in Sweden: direct buyers, bidding services, auctions and private sale. Each company's terms are checked against its own published conditions, and the guides for different situations and car models cite their sources.",
-    },
-    {
-      title: "Yrkesförsäkring",
-      group: "own-site",
-      link: "https://yrkesforsakring.se",
-      imgUrl: "/projects/yrkesforsakring.jpg",
-      kind: "Content site",
-      stack: ["Next.js", "TypeScript", "Tailwind CSS"],
-      blurb:
-        "Swedish guide to business insurance by profession: which coverage matters for 40+ trades, what clients demand and the common mistakes. Pages are generated from structured JSON per profession.",
-    },
-    {
-      title: "Elnätskollen",
-      group: "own-site",
-      link: "https://elnatskollen.se",
-      imgUrl: "/projects/elnatskollen.jpg",
-      kind: "Data comparison site",
-      stack: ["Next.js", "TypeScript", "Tailwind CSS", "Python"],
-      blurb:
-        "Compares electricity grid fees in all 290 Swedish municipalities: prices, increases and each grid operator's price list. Python scripts parse the operators' tariffs into data for a statically exported Next.js site.",
-    },
-    {
-      title: "Bokutgivningar",
-      group: "own-site",
-      link: "https://bokutgivningar.se",
-      imgUrl: "/projects/bokutgivningar.jpg",
-      kind: "Data-driven content site",
-      stack: ["Next.js", "TypeScript", "Python"],
-      blurb:
-        "Upcoming Swedish book releases by author and month, built from harvested pre-order listings. Thousands of static pages generated from a single JSON dataset.",
-    },
-    {
       title: "Vinterplatsen",
       group: "own-site",
       featured: 3,
@@ -92,27 +52,7 @@ const userData = {
       kind: "Affiliate content site",
       stack: ["Next.js", "TypeScript", "Tailwind CSS"],
       blurb:
-        "Swedish buying guide for robot lawn mowers on the åäö domain bästarobotgräsklippare.se. Mowers can be filtered by lawn size and needs, and every page is rendered on the server.",
-    },
-    {
-      title: "Robotdammsugarguiden",
-      group: "own-site",
-      link: "https://www.basta-robotdammsugare.se",
-      imgUrl: "/projects/robotdammsugarguiden.jpg",
-      kind: "Affiliate content site",
-      stack: ["Next.js", "TypeScript", "Tailwind CSS"],
-      blurb:
-        "Swedish comparison site for robot vacuums, with a top list, a quiz that suggests a model and a guide to running costs. It runs on the same system as Robotklipparguiden.",
-    },
-    {
-      title: "Luftrenarguiden",
-      group: "own-site",
-      link: "https://bastaluftrenaren.se",
-      imgUrl: "/projects/luftrenarguiden.jpg",
-      kind: "Affiliate content site",
-      stack: ["Next.js", "TypeScript", "Tailwind CSS"],
-      blurb:
-        "Swedish buying guide for air purifiers, with pages that filter by room size and needs such as pets. Same server-rendered Next.js setup as my other two guide sites.",
+        "Swedish buying guide for robot lawn mowers on the åäö domain bästarobotgräsklippare.se. Mowers can be filtered by lawn size and needs, and every page is rendered on the server. The same system runs my guides to robot vacuums and air purifiers.",
     },
     {
       title: "Rivals League",
@@ -156,16 +96,6 @@ const userData = {
         "Brand site for the esports broadcast and production company PXB Media, with content managed headlessly in Contentful.",
     },
     {
-      title: "Cookbook generator",
-      group: "product",
-      link: "https://cookbookgenerator.com",
-      imgUrl: "/projects/cookbookgenerator.jpg",
-      kind: "Web app",
-      stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "Stripe"],
-      blurb:
-        "Turns your recipes into a print-ready cookbook. The PDF is generated in the browser, recipes are stored in Supabase and checkout runs through Stripe.",
-    },
-    {
       title: "Adluelno",
       group: "client",
       featured: 6,
@@ -175,16 +105,6 @@ const userData = {
       stack: ["Next.js", "TypeScript", "Tailwind CSS"],
       blurb:
         "Website for Adluelno, a Swedish firm offering board and management advisory as well as software development. Built in Next.js with the technical SEO in place from launch.",
-    },
-    {
-      title: "Weekend in Paris",
-      group: "own-site",
-      link: "https://weekendparis.com",
-      imgUrl: "/projects/weekendparis.jpg",
-      kind: "Travel content site",
-      stack: ["Next.js", "TypeScript", "Tailwind CSS", "MDX"],
-      blurb:
-        "Weekend itineraries for Paris. The guides are written in MDX and the site is statically generated.",
     },
     {
       title: "Svenska Esportförbundet",
@@ -206,16 +126,6 @@ const userData = {
       stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase"],
       blurb:
         "Community hub for the Swedish Age of Empires II scene, with community data backed by Supabase.",
-    },
-    {
-      title: "PromptBibliotek",
-      group: "product",
-      link: "https://promptbibliotek.se",
-      imgUrl: "/projects/promptbibliotek.jpg",
-      kind: "Web app / directory",
-      stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase"],
-      blurb:
-        "A Swedish library of AI prompts, skills and instruction files for AI agents, which you can browse, search and share. The content is stored in Supabase.",
     },
     {
       title: "Cryptoskatt",
@@ -261,7 +171,7 @@ const userData = {
   ],
   about: {
     title:
-      "I'm a web developer and software tester in Stockholm, and most of my career so far has been in esports",
+      "I'm a web developer and QA engineer in Stockholm, and most of my career so far has been in esports",
     description: [
       "I started in esports in 2017, writing event coverage for Znipe Esports and running the PUBG tournaments on G-Loot's Global Loot League. At G-Loot I moved into QA in 2018. I tested the platform by hand at first, then wrote test automation and advised the development teams on testing. In 2022 I switched to frontend development on the same platform, working in TypeScript, React and Next.js.",
       "After G-Loot I spent a few months as a frontend engineer at Zaver, working in Angular, and then a year freelancing. That year I built internal tools in Nest.js for Clutch Group, made the PXB Media website and built the first version of the Swedish Esports Federation's site, which I later rebuilt for them on Next.js and Strapi. Since September 2025 I work as a system tester at Decerno.",
@@ -290,6 +200,12 @@ const userData = {
       desc: "Built internal tools and Discord bots for Clutch Group in Nest.js and discord.js, the PXB Media website in Next.js, and the first version of the Swedish Esports Federation's website with a custom CMS.",
     },
     {
+      title: "Head Admin BYOC",
+      company: "PXB Media",
+      year: "Nov 2024",
+      desc: "Scheduled and ran every tournament for the bring-your-own-computer attendees at DreamHack Stockholm 2024, including the TFT Rising Legends major. Handled disputes and worked with DreamHack staff and partners.",
+    },
+    {
       title: "Frontend Engineer",
       company: "Zaver",
       year: "Feb–Apr 2024",
@@ -311,7 +227,7 @@ const userData = {
       title: "QA Tester",
       company: "G-Loot Esports",
       year: "May 2018–May 2021",
-      desc: "QA tester and tournament administrator for the Global Loot League, working closely with the tech team.",
+      desc: "QA testing and tournament administration for the Global Loot League. Over time the role moved into the tech team, where I supported the developers and the esports team.",
     },
     {
       title: "Tournament Administrator",
@@ -323,13 +239,13 @@ const userData = {
       title: "General Member Board",
       company: "Phoenix Blue",
       year: "2017–present",
-      desc: "Board member of the non-profit esports organization Phoenix Blue. Helped grow the organization and start the Phoenix Blue Event Series.",
+      desc: "Board member of the non-profit esports organization Phoenix Blue, which has grown from two people into a small production studio that broadcasts LAN events. Helped start the Phoenix Blue Event Series, a Super Smash Bros tournament series that drew 126 players to Halmstad in 2018 and 219 attendees to Malmö in 2019.",
     },
     {
       title: "Director of Social Media and Written Content",
       company: "Crimson Esports",
       year: "Nov 2017–May 2018",
-      desc: "Ran social media and written content, and helped write sponsorship proposals.",
+      desc: "Ran all social media and content for the Dutch esports organization Crimson Esports, and helped write the sponsorship proposals that led to a partnership with Thunderbolt.",
     },
     {
       title: "Esports Copywriter",

@@ -1,6 +1,8 @@
+import { track } from "@vercel/analytics";
 import React, { useState } from "react";
 import Link from "next/link";
 import ContainerBlock from "../components/ContainerBlock";
+import { ServiceIcon } from "../components/Icons";
 import { SITE_URL as siteUrl, CONTACT_FORM_ENDPOINT } from "@constants/site";
 import userData from "@constants/data";
 import { toProjectSlug } from "@lib/projectSlug";
@@ -11,28 +13,28 @@ import { toProjectSlug } from "@lib/projectSlug";
 
 const offers = [
   {
-    icon: "🛡️",
+    icon: "shield-check",
     title: "Moderation & community",
     blurb:
       "Auto-moderation, role management, welcome flows and custom commands, so a growing server doesn't need moderators online around the clock.",
     points: ["Auto-moderation", "Role & onboarding automation", "Custom commands"],
   },
   {
-    icon: "🏆",
+    icon: "trophy",
     title: "Esports & tournament bots",
     blurb:
       "Map vetoes, team registration, league server setup and announcements. I've run tournaments professionally, co-built Clutch Group's map-veto bot and Svenska Onlineligan's registration bot, and wrote the Discord tooling behind Rivals League.",
     points: ["Map veto & match flows", "Registration & roles", "League server setup"],
   },
   {
-    icon: "🔌",
+    icon: "puzzle-piece",
     title: "Integrations & automation",
     blurb:
       "Connect Discord to your website, database, CMS, payment flow or third-party APIs. Events from those systems show up in your server, and slash commands can act on them.",
     points: ["Website & API integrations", "Webhooks & notifications", "Slash commands"],
   },
   {
-    icon: "🚀",
+    icon: "rocket-launch",
     title: "Hosting, upkeep & support",
     blurb:
       "Deployment, monitoring and updates, so the bot keeps working when Discord changes things. I've worked in QA since 2018, and bots get tested before they go live.",
@@ -131,6 +133,7 @@ function BotContactForm() {
         }),
       });
       if (res.ok) {
+        track("contact_submit", { form: "discord-bots" });
         window.location.href = "/thanks";
       } else {
         setStatus("error");
@@ -379,8 +382,8 @@ export default function DiscordBots() {
                   className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 md:p-8 shadow-lg"
                 >
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="h-12 w-12 rounded-xl bg-indigo-50 dark:bg-gray-900 flex items-center justify-center text-2xl">
-                      {o.icon}
+                    <div className="h-12 w-12 rounded-xl bg-indigo-50 dark:bg-gray-900 flex items-center justify-center text-indigo-700 dark:text-indigo-300">
+                      <ServiceIcon name={o.icon} />
                     </div>
                     <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
                       {o.title}

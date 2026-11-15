@@ -17,7 +17,7 @@ What you get:
 • Code the next developer can pick up
 
 That can be a single landing page or a full web application.`,
-    icon: "💻",
+    icon: "code-bracket",
     highlight: "React · Next.js · TypeScript",
     deliverables: ["Responsive UI", "SEO setup", "Core Web Vitals tuning"],
     accent: {
@@ -44,7 +44,7 @@ I can help with:
 • Finding the gaps in your test coverage
 
 Tests catch regressions before your users do, and I'll tell you where a manual check is the better use of time.`,
-    icon: "⚡",
+    icon: "beaker",
     highlight: "QA since 2018",
     deliverables: ["Unit tests", "E2E coverage", "CI pipeline integration"],
     accent: {
@@ -66,13 +66,11 @@ Common requests:
 • Custom commands and interactions
 • Server moderation tools
 • Welcome messages and role management
-• Music playback
 • Game integrations
 • Analytics and reporting
-• Multi-language support
 
 It can be a small utility bot or one with many features.`,
-    icon: "🤖",
+    icon: "chat-bubble-left-right",
     highlight: "Built with discord.js",
     deliverables: ["Custom commands", "Moderation tools", "Role automation"],
     accent: {
@@ -95,7 +93,7 @@ I can take care of:
 • Contact with the teams
 • Scheduling
 • Results tracking and reporting`,
-    icon: "🎮",
+    icon: "trophy",
     highlight: "Running tournaments since 2017",
     deliverables: ["Bracket setup", "Team coordination", "Results reporting"],
     accent: {

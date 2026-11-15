@@ -10,10 +10,9 @@ const STACK = [
   { name: "React", logo: "/logos/react.png" },
   { name: "Next.js", logo: "/logos/nextjs.png" },
   { name: "Tailwind CSS", logo: "/logos/tailwind.png" },
-  { name: "HTML", logo: "/logos/html.png" },
-  { name: "CSS", logo: "/logos/css.png" },
-  { name: "Git", logo: "/logos/git.png" },
 ];
+
+const TESTING = ["Playwright", "Cypress", "Selenium", "Postman"];
 
 // Tools that show up across the projects on this site.
 const ALSO_USED = [
@@ -55,14 +54,13 @@ export default function AboutMe() {
                 Contact
               </h2>
               <p className="mt-3 text-lg text-gray-700 dark:text-gray-300">
-                For any sort of help or enquiry, shoot a{" "}
                 <a
                   href={`mailto:${userData.email}`}
                   className="font-semibold text-gray-900 underline decoration-2 underline-offset-4 dark:text-white"
                 >
-                  mail
+                  Email me
                 </a>{" "}
-                and I&apos;ll get back. I swear.
+                about a project or a question. I usually reply within a day.
               </p>
             </div>
             <div>
@@ -118,7 +116,7 @@ export default function AboutMe() {
             <h2 className="mt-14 text-2xl font-bold text-gray-900 dark:text-white">
               Tech stack
             </h2>
-            <ul className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-4">
+            <ul className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-5">
               {STACK.map(({ name, logo }) => (
                 <li
                   key={name}
@@ -128,6 +126,19 @@ export default function AboutMe() {
                   <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
                     {name}
                   </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 text-sm font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">
+              Testing
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {TESTING.map((tool) => (
+                <li
+                  key={tool}
+                  className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                >
+                  {tool}
                 </li>
               ))}
             </ul>

@@ -37,7 +37,7 @@ export default function Footer() {
               {userData.name}
             </p>
             <p className="mt-2 max-w-sm text-gray-600 dark:text-gray-300">
-              Web developer and software tester in Stockholm, Sweden.
+              Web developer and QA engineer in Stockholm, Sweden.
             </p>
             <a
               href={`mailto:${userData.email}`}

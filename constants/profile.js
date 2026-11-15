@@ -3,7 +3,7 @@
 const profile = {
   githubUsername: "ThatGuyHS",
   name: "Adam Peleback",
-  designation: "Web developer and software tester",
+  designation: "Web developer and QA engineer",
   avatarUrl: "/adam.png",
   email: "adampeleback@gmail.com",
   address: "Stockholm, Sweden",

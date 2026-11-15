@@ -6,6 +6,7 @@ import { STALLS } from "@constants/worldData";
 import { BRIDGE_STORY } from "@constants/dialogues";
 import { useVillage } from "@lib/3d/store";
 import DialogueBox from "@components/3d/ui/DialogueBox";
+import { ServiceIcon } from "@components/Icons";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])';
@@ -176,7 +177,7 @@ function ServicesPanel({ onClose }) {
             className="rounded-xl border border-amber-200/15 bg-amber-100/5 p-4"
           >
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="text-2xl">{service.icon}</span>
+              <ServiceIcon name={service.icon} className="h-6 w-6 shrink-0 text-amber-200" />
               <div>
                 <h3 className="font-medium text-amber-50">{service.title}</h3>
                 <p className="text-[11px] uppercase tracking-[0.16em] text-amber-200/50">
