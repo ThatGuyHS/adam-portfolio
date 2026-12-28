@@ -25,33 +25,33 @@ const SOCIAL = [
 ];
 
 const linkClass =
-  "text-gray-600 hover:text-gray-900 hover:underline dark:text-gray-300 dark:hover:text-white";
+  "inline-flex min-h-[2.75rem] items-center text-white/75 hover:text-white hover:underline underline-offset-4";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-200 bg-[#F1F1F1] dark:border-gray-700 dark:bg-gray-900">
-      <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+    <footer className="on-dark bg-[#14181d] text-white dark:border-t dark:border-line dark:bg-sunk">
+      <div className="wrap py-14 md:py-20">
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
           <div>
-            <p className="text-lg font-semibold text-gray-900 dark:text-white">
+            <p className="font-display text-4xl font-bold tracking-tight">
               {userData.name}
             </p>
-            <p className="mt-2 max-w-sm text-gray-600 dark:text-gray-300">
+            <p className="mt-3 max-w-sm text-white/75">
               Web developer and QA engineer in Stockholm, Sweden.
             </p>
             <a
               href={`mailto:${userData.email}`}
-              className="mt-4 inline-block font-semibold text-red-700 hover:underline dark:text-red-400"
+              className="mt-3 inline-flex min-h-[2.75rem] items-center font-semibold underline decoration-marker-web decoration-[3px] underline-offset-4 hover:decoration-4"
             >
               {userData.email}
             </a>
-            <ul className="mt-6 flex gap-2">
+            <ul className="-ml-3 mt-3 flex gap-1">
               {SOCIAL.map(({ href, label, Icon }) => (
                 <li key={label}>
                   <a
                     href={href}
                     aria-label={`Adam Peleback on ${label}`}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
                   >
                     <Icon />
                   </a>
@@ -60,10 +60,10 @@ export default function Footer() {
             </ul>
           </div>
           <nav aria-label="Pages">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-900 dark:text-white">
+            <h2 className="font-display text-lg font-bold">
               Pages
             </h2>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-2">
               {PAGES.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className={linkClass}>
@@ -74,10 +74,10 @@ export default function Footer() {
             </ul>
           </nav>
           <nav aria-label="Services">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-900 dark:text-white">
+            <h2 className="font-display text-lg font-bold">
               Services
             </h2>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-2">
               {SERVICES.map(({ href, label, lang }) => (
                 <li key={href}>
                   <Link href={href} lang={lang} className={linkClass}>
@@ -88,7 +88,9 @@ export default function Footer() {
             </ul>
           </nav>
         </div>
-        <p className="mt-12 border-t border-gray-300 pt-6 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-400">
+        {/* The page keeps the year it was built in; without this the browser's
+            own year would break hydration after New Year. */}
+        <p suppressHydrationWarning className="mt-14 text-sm text-white/60">
           &copy; {new Date().getFullYear()} Adam Peleback
         </p>
       </div>

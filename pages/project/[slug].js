@@ -4,12 +4,30 @@ import Link from "next/link";
 import ContainerBlock from "../../components/ContainerBlock";
 import ContactBand from "../../components/ContactBand";
 import ProjectCard from "../../components/ProjectCard";
-import { ExternalIcon } from "../../components/Icons";
+import { ArrowRightIcon, ExternalIcon } from "../../components/Icons";
+import { Mark, SectionHeading, TagList } from "../../components/ui";
 import userData from "@constants/data";
 import { toProjectSlug, findProjectBySlug } from "@lib/projectSlug";
 import { normalizeImageSrc } from "@lib/projects";
 import caseStudies from "@constants/caseStudies";
 import { SITE_URL as siteUrl } from "@constants/site";
+
+// Highlighter colour: blue for esports projects, green for Discord bots, and
+// amber, the pen for websites and web apps, for everything else.
+const penFor = ({ title, kind = "" }) => {
+  if (kind.startsWith("Esports")) return "esports";
+  if (/\bDiscord\b/.test(title)) return "discord";
+  return "web";
+};
+
+// text-display, but never so large that the longest word is wider than a phone
+// screen. Swedish compounds ("Robotklipparguiden") have no good place to break.
+// 0.49em is a little more than the average letter in Familjen Grotesk bold
+// takes up, and 2.5rem is the side padding of .wrap.
+const titleSize = (title) => {
+  const longest = Math.max(...title.split(/\s+/).map((word) => word.length));
+  return `min(clamp(2.75rem, 7vw, 5.25rem), calc((100vw - 2.5rem) / ${(longest * 0.49).toFixed(2)}))`;
+};
 
 const ProjectPage = ({ project, caseStudy, related }) => {
   const slug = toProjectSlug(project.title);
@@ -45,63 +63,85 @@ const ProjectPage = ({ project, caseStudy, related }) => {
         },
       ].filter(Boolean)}
     >
-      <article className="bg-white dark:bg-gray-800">
-        <div className="max-w-6xl mx-auto px-4 pt-6 md:pt-10">
+      <article className="wrap pb-16 pt-2 md:pb-24 md:pt-4">
+        <header>
           <Link
             href="/projects"
-            className="text-base text-gray-600 hover:text-gray-900 hover:underline dark:text-gray-300 dark:hover:text-white"
+            className="group -ml-1 inline-flex min-h-[2.75rem] items-center gap-2 px-1 text-body hover:text-ink"
           >
-            &larr; All projects
+            <ArrowRightIcon className="h-4 w-4 rotate-180" />
+            <span className="swipe">All projects</span>
           </Link>
-          {project.kind && (
-            <p className="mt-8 text-sm font-semibold uppercase tracking-wider text-red-700 dark:text-red-400">
-              {project.kind}
-            </p>
-          )}
-          <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1
+            className="mt-4 font-display text-display font-bold text-ink [overflow-wrap:anywhere] md:mt-6"
+            style={{ fontSize: titleSize(project.title) }}
+          >
             {project.title}
           </h1>
-          <p className="mt-6 max-w-3xl text-xl leading-relaxed text-gray-700 dark:text-gray-300">
-            {description}
-          </p>
-          <div className="relative mt-10 overflow-hidden rounded-2xl border border-gray-200 shadow-2xl dark:border-gray-700">
-            <Image
-              src={normalizeImageSrc(project.imgUrl)}
-              alt={`${project.title} project screenshot`}
-              width={1600}
-              height={900}
-              priority
-              sizes="(max-width: 1152px) 100vw, 1120px"
-              className="h-auto w-full"
-            />
-          </div>
-        </div>
+          {project.kind && (
+            <p className="mt-3 text-lg text-muted">{project.kind}</p>
+          )}
+          <p className="mt-6 max-w-2xl text-lead text-body [text-wrap:pretty]">{description}</p>
+        </header>
 
-        <div className="max-w-6xl mx-auto px-4 py-12 md:py-16 grid gap-12 lg:grid-cols-[1fr_18rem]">
-          <div className="max-w-2xl">
+        <Image
+          src={normalizeImageSrc(project.imgUrl)}
+          alt={`${project.title} project screenshot`}
+          width={1440}
+          height={900}
+          priority
+          sizes="(max-width: 1216px) 100vw, 1152px"
+          className="mt-8 h-auto w-full rounded-xl border border-line bg-sunk md:mt-12"
+        />
+
+        <div className="mt-10 grid gap-12 md:mt-14 lg:grid-cols-[19rem_minmax(0,38rem)] lg:gap-14">
+          <aside className="grid content-start gap-8 sm:grid-cols-2 lg:sticky lg:top-8 lg:grid-cols-1 lg:self-start lg:pt-1.5">
+            {caseStudy?.role && (
+              <div>
+                <h2 className="text-sm text-muted">My role</h2>
+                <p className="mt-1.5 font-medium text-ink">{caseStudy.role}</p>
+              </div>
+            )}
+            {project.stack && project.stack.length > 0 && (
+              <div>
+                <h2 className="text-sm text-muted">Tech stack</h2>
+                <TagList items={project.stack} className="mt-2.5" />
+              </div>
+            )}
+            {project.link && (
+              <div className="sm:col-span-full">
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary px-5"
+                >
+                  Visit {project.title}{" "}
+                  <ExternalIcon className="h-4 w-4 shrink-0" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </div>
+            )}
+          </aside>
+
+          <div className="max-w-[38rem] text-lg leading-[1.7] text-body [text-wrap:pretty]">
             {caseStudy ? (
               <>
                 {caseStudy.sections.map((section) => (
-                  <section key={section.heading} className="mt-10 first:mt-0">
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <section key={section.heading} className="mt-12 first:mt-0">
+                    <h2 className="font-display text-heading font-bold text-ink">
                       {section.heading}
                     </h2>
-                    <p className="mt-4 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                      {section.body}
-                    </p>
+                    <p className="mt-3">{section.body}</p>
                   </section>
                 ))}
-                <section className="mt-10">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    Highlights
+                <section className="mt-16">
+                  <h2 className="font-display text-3xl font-bold text-ink">
+                    <Mark pen={penFor(project)}>Highlights</Mark>
                   </h2>
-                  <ul className="mt-4 space-y-2">
+                  <ul className="mt-5 divide-y divide-line border-b border-line">
                     {caseStudy.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-3 text-lg leading-relaxed text-gray-700 dark:text-gray-300"
-                      >
-                        <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600 dark:bg-red-400" />
+                      <li key={item} className="py-4 leading-snug text-ink">
                         {item}
                       </li>
                     ))}
@@ -109,61 +149,20 @@ const ProjectPage = ({ project, caseStudy, related }) => {
                 </section>
               </>
             ) : (
-              <p className="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+              <p>
                 There&apos;s no longer write-up for this project yet. The
                 screenshot and the live site show what it is.
               </p>
             )}
           </div>
-
-          <aside className="space-y-8 lg:sticky lg:top-8 lg:self-start">
-            {caseStudy?.role && (
-              <div>
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                  My role
-                </h2>
-                <p className="mt-2 text-gray-900 dark:text-white">{caseStudy.role}</p>
-              </div>
-            )}
-            {project.stack && project.stack.length > 0 && (
-              <div>
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                  Tech stack
-                </h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {project.stack.map((tech) => (
-                    <li
-                      key={tech}
-                      className="rounded-md bg-gray-100 px-3 py-1 text-sm font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                    >
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {project.link && (
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-3 font-semibold text-white transition-colors hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
-              >
-                Visit {project.title} <ExternalIcon className="h-4 w-4" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            )}
-          </aside>
         </div>
       </article>
 
       {related.length > 0 && (
-        <section className="bg-[#F1F1F1] dark:bg-gray-900">
-          <div className="max-w-6xl mx-auto px-4 py-16">
-            <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-              More projects
-            </h2>
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
+        <section className="bg-sunk py-16 md:py-24">
+          <div className="wrap">
+            <SectionHeading title="More projects" />
+            <div className="mt-10 grid gap-x-8 gap-y-14 md:mt-14 md:grid-cols-2">
               {related.map((p) => (
                 <ProjectCard
                   key={p.title}

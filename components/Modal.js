@@ -1,6 +1,23 @@
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 
+// Turns the plain text of a service description into paragraphs and lists:
+// lines that start with "•" become list items, blank lines end a block.
+function toBlocks(text = "") {
+  const blocks = [];
+  text.split("\n").forEach((line) => {
+    const last = blocks[blocks.length - 1];
+    if (line.startsWith("• ")) {
+      const item = line.slice(2);
+      if (last?.items) last.items.push(item);
+      else blocks.push({ items: [item] });
+    } else if (line.trim()) {
+      blocks.push({ text: line });
+    }
+  });
+  return blocks;
+}
+
 export default function Modal({ isOpen, onClose, title, content }) {
   const dialogRef = useRef(null);
   const titleId = "modal-title";
@@ -32,7 +49,7 @@ export default function Modal({ isOpen, onClose, title, content }) {
       const first = items[0];
       const last = items[items.length - 1];
       if (e.shiftKey) {
-        if (document.activeElement === first || !dialog.contains(document.activeElement)) {
+        if ([first, dialog].includes(document.activeElement) || !dialog.contains(document.activeElement)) {
           e.preventDefault();
           last.focus();
         }
@@ -45,7 +62,11 @@ export default function Modal({ isOpen, onClose, title, content }) {
     };
 
     document.addEventListener("keydown", handleKeyDown);
+    // Keep the page behind the dialog still.
+    const { overflow } = document.documentElement.style;
+    document.documentElement.style.overflow = "hidden";
     return () => {
+      document.documentElement.style.overflow = overflow;
       document.removeEventListener("keydown", handleKeyDown);
       // Restore focus to the element that opened the modal.
       if (previouslyFocused && previouslyFocused.focus) {
@@ -57,52 +78,57 @@ export default function Modal({ isOpen, onClose, title, content }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-        <div className="fixed inset-0 transition-opacity" aria-hidden="true">
-          <div className="absolute inset-0 bg-gray-500 dark:bg-gray-900 opacity-75"></div>
-        </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+      <div
+        className="absolute inset-0 bg-marker-ink/70"
+        aria-hidden="true"
+        onClick={onClose}
+      />
 
-        <div
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          tabIndex={-1}
-          className="inline-block align-bottom rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800"
-        >
-          <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-            <div className="sm:flex sm:items-start">
-              <div className="mt-3 text-center sm:mt-0 sm:text-left w-full">
-                <h3
-                  id={titleId}
-                  className="text-2xl leading-6 font-bold text-gray-900 dark:text-white mb-4"
-                >
-                  {title}
-                </h3>
-                <div className="mt-2">
-                  <p className="text-gray-600 dark:text-gray-300 whitespace-pre-line leading-relaxed">
-                    {content}
-                  </p>
-                </div>
-              </div>
-            </div>
+      {/* The dialog itself scrolls, so the arrow keys work from the buttons,
+          and the footer sticks so Close is always within reach. */}
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative max-h-full w-full max-w-2xl overflow-y-auto overscroll-contain rounded-xl border border-line bg-card"
+      >
+        <div className="px-5 pt-6 pb-8 sm:px-8 sm:pt-8">
+          <h3
+            id={titleId}
+            className="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl"
+          >
+            {title}
+          </h3>
+          <div className="mt-5 space-y-4 leading-relaxed text-body">
+            {toBlocks(content).map((block, index) =>
+              block.items ? (
+                <ul key={index} className="list-disc space-y-1.5 pl-5 marker:text-muted">
+                  {block.items.map((item) => (
+                    <li key={item} className="pl-1">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p key={index}>{block.text}</p>
+              )
+            )}
           </div>
-          <div className="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-gray-100 dark:border-gray-600">
-            <button
-              type="button"
-              className="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600 sm:ml-3 sm:w-auto sm:text-sm"
-              onClick={onClose}
-            >
-              Close
-            </button>
-            <Link
-              href="/contact"
-              className="mt-3 sm:mt-0 w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
-            >
-              Contact Me
-            </Link>
-          </div>
+        </div>
+        <div className="sticky bottom-0 flex gap-3 border-t border-line bg-card px-5 py-4 sm:justify-end sm:px-8">
+          <button
+            type="button"
+            className="btn btn-secondary flex-1 sm:flex-none"
+            onClick={onClose}
+          >
+            Close
+          </button>
+          <Link href="/contact" className="btn btn-primary flex-1 sm:flex-none">
+            Contact Me
+          </Link>
         </div>
       </div>
     </div>

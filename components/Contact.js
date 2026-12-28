@@ -3,12 +3,25 @@ import React, { useState } from "react";
 import Link from "next/link";
 import userData from "@constants/profile";
 import { CONTACT_FORM_ENDPOINT } from "@constants/site";
-import { GitHubIcon, InstagramIcon, LinkedInIcon, MailIcon } from "./Icons";
+import { GitHubIcon, InstagramIcon, LinkedInIcon } from "./Icons";
+import { PageHeader } from "./ui";
+
+const SOCIAL = [
+  { href: userData.socialLinks.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
+  { href: userData.socialLinks.github, label: "GitHub", Icon: GitHubIcon },
+  { href: userData.socialLinks.instagram, label: "Instagram", Icon: InstagramIcon },
+];
+
+const SERVICES = [
+  { href: "/webbkonsult#kontakt", label: "Webbkonsult (på svenska)", lang: "sv", mark: "mark-web" },
+  { href: "/testkonsult#kontakt", label: "Testkonsult (på svenska)", lang: "sv", mark: "mark-test" },
+  { href: "/discord-bots#contact", label: "Custom Discord bots", mark: "mark-discord" },
+];
 
 const inputClass =
-  "mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-400";
+  "mt-2 block min-h-[3rem] w-full rounded-lg border border-ink/50 bg-page px-4 py-2.5 text-ink placeholder:text-muted hover:border-ink focus:border-ink focus-visible:outline-offset-0";
 
-const labelClass = "block text-sm font-semibold text-gray-800 dark:text-gray-100";
+const labelClass = "block font-semibold text-ink";
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
@@ -41,135 +54,123 @@ export default function Contact() {
   };
 
   return (
-    <section className="bg-white dark:bg-gray-800">
-      <div className="max-w-6xl mx-auto px-4 pt-6 pb-16 md:pt-10 md:pb-24">
-        <h1 className="text-5xl md:text-8xl font-bold tracking-tight text-gray-900 dark:text-white">
-          Contact
-        </h1>
-        <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.2fr] md:gap-16">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Get in touch, let&apos;s talk.
-            </h2>
-            <p className="mt-3 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-              Fill in the form or email me directly. I usually reply within a
-              day.
-            </p>
+    <>
+      <PageHeader title="Contact" />
+      <section className="wrap grid gap-12 pb-16 md:pb-24 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+        <div>
+          <h2 className="font-display text-title font-bold text-ink">
+            Get in touch, let&apos;s talk.
+          </h2>
+          <p className="mt-4 max-w-md text-lead">
+            Fill in the form or email me directly. I usually reply within a
+            day.
+          </p>
+          <p className="mt-6">
             <a
               href={`mailto:${userData.email}`}
-              className="mt-6 inline-flex items-center gap-3 font-semibold text-red-700 hover:underline dark:text-red-400"
+              className="link inline-block py-2 font-display text-[1.375rem] font-bold sm:text-heading"
             >
-              <MailIcon className="h-4 w-4" />
               {userData.email}
             </a>
-            <p className="mt-2 text-gray-600 dark:text-gray-400">
-              {userData.address}
+          </p>
+          <p className="mt-2">{userData.address}</p>
+          <ul className="-ml-3 mt-3 flex">
+            {SOCIAL.map(({ href, label, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  aria-label={`Adam Peleback on ${label}`}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-body hover:bg-ink/5 hover:text-ink"
+                >
+                  <Icon />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10 max-w-md border-t border-line pt-6">
+            <p className="font-semibold text-ink">
+              Writing about a specific service?
             </p>
-            <ul className="mt-6 flex gap-2">
-              {[
-                [userData.socialLinks.linkedin, "LinkedIn", LinkedInIcon],
-                [userData.socialLinks.github, "GitHub", GitHubIcon],
-                [userData.socialLinks.instagram, "Instagram", InstagramIcon],
-              ].map(([href, label, Icon]) => (
-                <li key={label}>
-                  <a
+            <ul className="mt-2">
+              {SERVICES.map(({ href, label, lang, mark }) => (
+                <li key={href}>
+                  <Link
                     href={href}
-                    aria-label={`Adam Peleback on ${label}`}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700"
+                    lang={lang}
+                    className="inline-flex min-h-[2.75rem] items-center gap-3 underline-offset-4 hover:text-ink hover:underline"
                   >
-                    <Icon />
-                  </a>
+                    <span aria-hidden="true" className={`mark ${mark} ml-0.5 h-3 w-5 shrink-0`} />
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>
-            <div className="mt-10 rounded-2xl bg-[#F1F1F1] p-6 dark:bg-gray-900">
-              <p className="font-semibold text-gray-900 dark:text-white">
-                Writing about a specific service?
-              </p>
-              <ul className="mt-3 space-y-1 text-gray-700 dark:text-gray-300">
-                <li>
-                  <Link href="/webbkonsult#kontakt" lang="sv" className="hover:underline">
-                    Webbkonsult (på svenska) →
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/testkonsult#kontakt" lang="sv" className="hover:underline">
-                    Testkonsult (på svenska) →
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/discord-bots#contact" className="hover:underline">
-                    Custom Discord bots →
-                  </Link>
-                </li>
-              </ul>
-            </div>
           </div>
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-5 rounded-2xl border border-gray-200 bg-[#FAFAFA] p-6 md:p-8 dark:border-gray-700 dark:bg-gray-900"
-          >
-            <div>
-              <label htmlFor="name" className={labelClass}>
-                Name
-              </label>
-              <input
-                type="text"
-                className={inputClass}
-                name="name"
-                id="name"
-                autoComplete="name"
-                required
-                value={formData.name}
-                onChange={handleChange}
-              />
-            </div>
-            <div>
-              <label htmlFor="email" className={labelClass}>
-                Email
-              </label>
-              <input
-                type="email"
-                className={inputClass}
-                name="email"
-                id="email"
-                autoComplete="email"
-                required
-                value={formData.email}
-                onChange={handleChange}
-              />
-            </div>
-            <div>
-              <label htmlFor="message" className={labelClass}>
-                Message
-              </label>
-              <textarea
-                rows="6"
-                className={inputClass}
-                name="message"
-                id="message"
-                required
-                placeholder="What are you building, and what do you need help with?"
-                value={formData.message}
-                onChange={handleChange}
-              ></textarea>
-            </div>
-            {status === "error" && (
-              <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-                Something went wrong. Please try again, or email me at{" "}
-                {userData.email}.
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="rounded-lg bg-red-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
-            >
-              {status === "submitting" ? "Sending…" : "Send message"}
-            </button>
-          </form>
         </div>
-      </div>
-    </section>
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 self-start rounded-xl bg-sunk p-5 sm:p-8 lg:p-10"
+        >
+          <div>
+            <label htmlFor="name" className={labelClass}>
+              Name
+            </label>
+            <input
+              type="text"
+              className={inputClass}
+              name="name"
+              id="name"
+              autoComplete="name"
+              required
+              value={formData.name}
+              onChange={handleChange}
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className={labelClass}>
+              Email
+            </label>
+            <input
+              type="email"
+              className={inputClass}
+              name="email"
+              id="email"
+              autoComplete="email"
+              required
+              value={formData.email}
+              onChange={handleChange}
+            />
+          </div>
+          <div>
+            <label htmlFor="message" className={labelClass}>
+              Message
+            </label>
+            <textarea
+              rows="6"
+              className={inputClass}
+              name="message"
+              id="message"
+              required
+              placeholder="What are you building, and what do you need help with?"
+              value={formData.message}
+              onChange={handleChange}
+            ></textarea>
+          </div>
+          {status === "error" && (
+            <p role="alert" className="font-semibold text-red-700 dark:text-red-400">
+              Something went wrong. Please try again, or email me at{" "}
+              {userData.email}.
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={status === "submitting"}
+            className="btn btn-primary w-full sm:w-auto"
+          >
+            {status === "submitting" ? "Sending…" : "Send message"}
+          </button>
+        </form>
+      </section>
+    </>
   );
 }

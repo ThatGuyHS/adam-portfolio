@@ -123,10 +123,10 @@ export default function ContainerBlock({ children, ...customMeta }) {
           />
         ))}
       </Head>
-      <div className="dark:bg-gray-800 w-full">
+      <div className="w-full bg-page text-body">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-gray-900 focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:font-semibold focus:text-page"
         >
           Skip to content
         </a>

@@ -9,9 +9,9 @@ export default function Document(props) {
       <Head>
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        {/* Match the page background (white / gray-800) in the browser chrome. */}
+        {/* Match the page background (--page in globals.css) in the browser chrome. */}
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#1f2937" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#14181d" media="(prefers-color-scheme: dark)" />
       </Head>
       <body>
         <Main />

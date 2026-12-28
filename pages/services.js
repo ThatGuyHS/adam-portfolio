@@ -1,15 +1,36 @@
 import ContainerBlock from "../components/ContainerBlock";
 import Modal from "../components/Modal";
-import { ServiceIcon } from "../components/Icons";
+import { ArrowRightIcon } from "../components/Icons";
+import { Steps } from "../components/landing";
+import { Mark, TagList } from "../components/ui";
 import { useState } from "react";
 import Link from "next/link";
 import { SITE_URL as siteUrl } from "@constants/site";
 import services from "@constants/services";
 
+// Each service has its own marker colour, the same one its landing page uses.
+const PENS = {
+  "Web Development": "web",
+  "Test Automation": "test",
+  "Discord Bot Development": "discord",
+  "Esports Tournament Administration": "esports",
+};
+
+// The service title with a marker stroke on its first word.
+function MarkedTitle({ title }) {
+  const [first, ...rest] = title.split(" ");
+  return (
+    <>
+      <Mark pen={PENS[title]} className="mr-[0.08em]">
+        {first}
+      </Mark> {rest.join(" ")}
+    </>
+  );
+}
+
 export default function Services() {
   const [selectedService, setSelectedService] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
 
   const processSteps = [
     {
@@ -50,164 +71,102 @@ export default function Services() {
         },
       }}
     >
-      <section className="bg-white dark:bg-gray-800">
-        <div className="max-w-6xl mx-auto px-4 pt-6 pb-12 md:pt-10">
-          <h1 className="text-5xl md:text-8xl font-bold tracking-tight text-gray-900 dark:text-white">
+      <section className="bg-page">
+        <header className="wrap pt-10 pb-12 md:pt-16 md:pb-20">
+          <h1 className="font-display text-display font-bold text-ink">
             Services
           </h1>
-        </div>
+          <div className="mt-8 grid gap-x-10 gap-y-4 lg:grid-cols-[5fr_7fr] lg:items-baseline">
+            <h2 className="max-w-md font-display text-heading font-bold text-ink md:text-4xl">
+              Web, testing, Discord bots and esports.
+            </h2>
+            <p className="max-w-2xl text-lead text-body">
+              I take freelance work alongside my job as a system tester at
+              Decerno. You get a scope and a price before I start, and you deal
+              with me directly the whole way.
+            </p>
+          </div>
+        </header>
 
-        <div className="bg-[#F1F1F1] dark:bg-gray-900">
-          <div className="max-w-6xl mx-auto px-4 py-14 md:py-20">
-            <header className="mb-14">
-              <p className="uppercase tracking-[0.25em] text-xs md:text-sm text-red-700 dark:text-red-400 mb-4 font-semibold">
-                What I offer
-              </p>
-              <div className="grid md:grid-cols-2 gap-8 items-end">
-                <h2 className="text-3xl md:text-5xl font-bold leading-tight text-gray-800 dark:text-white">
-                  Web, testing, Discord bots and esports.
+        <div className="wrap pb-16 md:pb-24">
+          {services.map((service) => (
+            <article
+              key={service.title}
+              className="grid gap-x-10 gap-y-6 border-t border-line py-10 md:py-14 lg:grid-cols-[5fr_7fr] lg:items-baseline"
+            >
+              <div>
+                <h2 className="font-display text-title font-bold text-ink">
+                  <MarkedTitle title={service.title} />
                 </h2>
-                <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed">
-                  I take freelance work alongside my job as a system tester at
-                  Decerno. You get a scope and a price before I start, and you
-                  deal with me directly the whole way.
-                </p>
+                <p className="mt-3 text-muted">{service.highlight}</p>
               </div>
-            </header>
-
-            <section className="grid md:grid-cols-2 gap-6 mb-16">
-              {services.map((service, index) => (
-                <article
-                  key={service.title}
-                  style={{ transitionDelay: `${index * 40}ms` }}
-                  className={`group rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 md:p-8 shadow-lg transition-all duration-300 ${service.accent.cardHover}`}
-                >
-                  <div className="flex items-start justify-between mb-6">
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={`h-12 w-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${service.accent.iconBg}`}
-                      >
-                        <ServiceIcon name={service.icon} />
-                      </div>
-                      <div>
-                        <p className="text-xs uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                          {service.highlight}
-                        </p>
-                        <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
-                          {service.title}
-                        </h2>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
-                    {service.shortDescription}
-                  </p>
-
-                  <ul className="space-y-2 mb-8">
-                    {service.deliverables.map((item) => (
-                      <li
-                        key={item}
-                        className="text-sm text-gray-700 dark:text-gray-200 flex items-center gap-2"
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${service.accent.bullet}`} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                      onClick={() => handleReadMore(service)}
-                      className={`flex-1 rounded-lg px-4 py-3 font-semibold transition-colors duration-300 ${service.accent.secondaryBtn}`}
-                    >
-                      Read details
-                    </button>
-                    <Link
-                      href="/contact"
-                      className={`flex-1 rounded-lg px-4 py-3 font-semibold text-center transition-colors duration-300 ${service.accent.primaryBtn}`}
-                    >
-                      Start a project
-                    </Link>
-                  </div>
+              <div>
+                <p className="max-w-prose text-lead text-body">
+                  {service.shortDescription}
+                </p>
+                <TagList items={service.deliverables} className="mt-5" />
+                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+                  <Link href="/contact" className="btn btn-secondary">
+                    Start a project
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleReadMore(service)}
+                    className="min-h-[2.75rem] font-semibold text-ink underline decoration-ink/30 decoration-2 underline-offset-4 hover:decoration-ink"
+                  >
+                    Read details
+                  </button>
                   {service.page && (
                     <Link
                       href={service.page}
-                      className="mt-4 inline-block text-sm font-semibold text-red-700 hover:underline dark:text-red-400"
+                      className="inline-flex min-h-[2.75rem] items-center gap-1.5 font-semibold text-ink underline decoration-ink/30 decoration-2 underline-offset-4 hover:decoration-ink"
                     >
-                      {service.pageLabel} →
+                      {service.pageLabel}
+                      <ArrowRightIcon className="h-4 w-4" />
                     </Link>
                   )}
-                </article>
-              ))}
-            </section>
-
-            <section className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 md:p-10">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
-                <div>
-                  <p className="uppercase tracking-[0.2em] text-xs text-gray-600 dark:text-gray-400 mb-3">
-                    Process
-                  </p>
-                  <h2 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white">
-                    How we work together
-                  </h2>
                 </div>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center rounded-lg border border-red-300 px-5 py-3 font-semibold text-red-700 hover:bg-red-50 dark:border-red-400/40 dark:text-red-300 dark:hover:bg-gray-700 transition-colors duration-300"
-                >
-                  Send a message
-                </Link>
               </div>
-
-              <div className="grid md:grid-cols-3 gap-4">
-                {processSteps.map((step, index) => (
-                  <div
-                    key={step.title}
-                    className="rounded-xl border border-gray-200 dark:border-gray-700 bg-[#F9F9F9] dark:bg-gray-900 p-5"
-                  >
-                    <p className="text-sm text-red-700 dark:text-red-400 mb-2 font-semibold">0{index + 1}</p>
-                    <h3 className="text-xl font-semibold mb-3 text-gray-800 dark:text-white">
-                      {step.title}
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                      {step.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      <div className="bg-[#F1F1F1] dark:bg-gray-900 px-4 pb-20">
-        <div className="max-w-6xl mx-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 md:p-10 shadow-lg">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white mb-2">
-                Something else in mind?
-              </h2>
-              <p className="text-gray-600 dark:text-gray-300 max-w-2xl">
-                If your project doesn&apos;t fit one of these, send me a short
-                description and we&apos;ll work out a scope that fits your team,
-                stack and timeline.
-              </p>
-            </div>
-            <Link
-              href="/contact"
-              className="rounded-lg bg-red-600 text-white px-6 py-3 font-semibold hover:bg-red-700 transition-colors duration-300"
-            >
-              Contact me
-            </Link>
+      <Steps
+        title="How we work together"
+        steps={processSteps}
+        action={
+          <Link href="/contact" className="btn btn-secondary">
+            Send a message
+          </Link>
+        }
+      />
+
+      <section className="on-marker bg-marker-web text-marker-ink">
+        <div className="wrap flex flex-col gap-8 py-16 md:flex-row md:items-end md:justify-between md:py-24">
+          <div>
+            <h2 className="font-display text-title font-bold">
+              Something else in mind?
+            </h2>
+            <p className="mt-4 max-w-xl text-lead">
+              If your project doesn&apos;t fit one of these, send me a short
+              description and we&apos;ll work out a scope that fits your team,
+              stack and timeline.
+            </p>
           </div>
+          <Link
+            href="/contact"
+            className="btn shrink-0 self-start bg-marker-ink text-white hover:bg-marker-ink/80 md:self-auto"
+          >
+            Contact me
+          </Link>
         </div>
-      </div>
+      </section>
 
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={selectedService?.title}
+        title={selectedService && <MarkedTitle title={selectedService.title} />}
         content={selectedService?.fullDescription}
       />
     </ContainerBlock>

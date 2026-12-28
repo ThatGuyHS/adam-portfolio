@@ -2,6 +2,7 @@ import ContainerBlock from "../components/ContainerBlock";
 import Hero from "../components/Hero";
 import HomeServices from "../components/HomeServices";
 import SelectedWork from "../components/SelectedWork";
+import VillageTeaser from "../components/VillageTeaser";
 import ContactBand from "../components/ContactBand";
 import { SITE_URL as siteUrl } from "@constants/site";
 import caseStudies from "@constants/caseStudies";
@@ -22,6 +23,7 @@ export default function Home({ caseStudySlugs }) {
     >
       <Hero />
       <SelectedWork caseStudySlugs={caseStudySlugs} />
+      <VillageTeaser />
       <HomeServices />
       <ContactBand />
     </ContainerBlock>

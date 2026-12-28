@@ -1,6 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import ContainerBlock from "../components/ContainerBlock";
+import { ArrowRightIcon } from "../components/Icons";
+import { Mark } from "../components/ui";
 
 const LINKS = [
   { href: "/projects", label: "Projects" },
@@ -16,31 +18,32 @@ export default function NotFound() {
       description="This page doesn't exist on adampeleback.com."
       robots="noindex, follow"
     >
-      <section className="bg-white dark:bg-gray-800">
-        <div className="max-w-3xl mx-auto px-4 pt-10 pb-24 md:pt-16">
-          <p className="font-mono text-sm font-semibold text-red-700 dark:text-red-400">
-            404
+      <section className="wrap grid gap-12 pb-20 pt-10 md:pb-32 md:pt-16 lg:grid-cols-[1fr_22rem] lg:items-end lg:gap-20">
+        <div>
+          <p className="font-display text-title font-bold">
+            <Mark>404</Mark>
           </p>
-          <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h1 className="mt-6 max-w-[12em] font-display text-display font-bold text-ink">
             This page doesn&apos;t exist.
           </h1>
-          <p className="mt-6 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+          <p className="mt-6 max-w-xl text-lead">
             The link may be old, or the project it pointed to has been taken
             down. One of these should get you back on track.
           </p>
-          <ul className="mt-8 flex flex-wrap gap-3">
-            {LINKS.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="inline-block rounded-lg border border-gray-300 px-5 py-3 font-semibold text-gray-800 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-700"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
+        <ul className="border-t border-line">
+          {LINKS.map(({ href, label }) => (
+            <li key={href} className="border-b border-line">
+              <Link
+                href={href}
+                className="group flex items-center justify-between gap-4 py-4 font-display text-heading font-bold text-ink"
+              >
+                <span className="swipe">{label}</span>
+                <ArrowRightIcon className="h-5 w-5 shrink-0" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </ContainerBlock>
   );

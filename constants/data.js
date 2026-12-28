@@ -121,7 +121,7 @@ const userData = {
       title: "AoE2 Sverige",
       group: "work",
       link: "https://www.aoe2sverige.se/",
-      imgUrl: "/projects/aoe2sverige.jpg",
+      imgUrl: "/projects/aoe2sverige-2026-12.jpg",
       kind: "Community site",
       stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase"],
       blurb:
@@ -142,7 +142,7 @@ const userData = {
       title: "Portfolio",
       group: "product",
       link: "https://www.adampeleback.com",
-      imgUrl: "/projects/portfolio.jpg",
+      imgUrl: "/projects/portfolio-2026-12.jpg",
       kind: "Personal site",
       stack: ["Next.js", "React", "Tailwind CSS", "Three.js", "React Three Fiber"],
       blurb:

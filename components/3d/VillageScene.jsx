@@ -151,7 +151,7 @@ export default function VillageScene({ onExit, onWebGLError }) {
   return (
     <div
       ref={container}
-      className="fixed inset-0 z-50 touch-none select-none overflow-hidden bg-[#3f6470]"
+      className="on-dark fixed inset-0 z-50 touch-none select-none overflow-hidden bg-[#3f6470]"
     >
       <WebGLErrorBoundary onError={onWebGLError}>
         <World quality={environment.quality} onReady={handleReady} />
