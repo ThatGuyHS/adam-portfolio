@@ -11,7 +11,7 @@ import Flora from "@components/3d/Flora";
 // block whatever grows in it, so the camera only pays for the blocks it sees.
 
 const BLOCK = 90;
-const LEAN = 0.46; // share of the trees a slow machine draws
+const LEAN = 0.42; // share of the trees a slow machine draws
 
 /** Blocks of plants sharing one material. `lean` draws only the first share
  *  of each block, which is instant: nothing has to be planted again. */

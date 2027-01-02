@@ -1,6 +1,6 @@
 import { SITES } from "@constants/places";
 import { terrainHeight } from "@lib/3d/terrain";
-import { PAINT, boulder } from "@components/3d/places/kit";
+import { PAINT, boulder, hillSteps } from "@components/3d/places/kit";
 
 // The old watchtower: two thirds still standing, the rest lying around it.
 
@@ -77,6 +77,7 @@ function ivy(b) {
 }
 
 export default function tower(b) {
+  hillSteps(b, [keep.x, keep.z], 36);
   b.on(keep.x, keep.z, 0, () => {
     wall(b);
     b.tube(3.2, 3.2, 0.1, "#8d8468", [0, -0.05, 0], 0, { sides: 14 });

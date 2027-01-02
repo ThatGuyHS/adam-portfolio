@@ -1,3 +1,4 @@
+import { TRAILS } from "@constants/places";
 import { terrainHeight } from "@lib/3d/terrain";
 
 // The shared box of building parts: windows with muntins, doors, boarded
@@ -488,6 +489,33 @@ export function roundpoleFence(b, points, { h = 1.15, color = PAINT.driftwood } 
       );
     }
   });
+}
+
+/** Stone steps laid into the trails wherever they climb the hill around a
+ *  place, level on top and let into the slope at the back. */
+export function hillSteps(b, [cx, cz], reach, { steep = 0.24 } = {}) {
+  for (const trail of TRAILS) {
+    const spots = walk(trail, 1.15);
+    for (let i = 1; i < spots.length - 1; i++) {
+      const [[x0, z0], [x, z], [x1, z1]] = [spots[i - 1], spots[i], spots[i + 1]];
+      if (Math.hypot(x - cx, z - cz) > reach) continue;
+      const climb = (terrainHeight(x1, z1) - terrainHeight(x0, z0)) / Math.hypot(x1 - x0, z1 - z0);
+      if (Math.abs(climb) < steep) continue;
+      // Local +z looks downhill.
+      const yaw = Math.atan2(x1 - x0, z1 - z0) + (climb > 0 ? Math.PI : 0);
+      // One broad stone or two that nearly meet, never quite in line.
+      const wide = 1.3 + b.rand() * 0.9;
+      const split = b.rand() < 0.45 ? 0.35 + b.rand() * 0.3 : 0;
+      b.on(x + (b.rand() - 0.5) * 0.25, z + (b.rand() - 0.5) * 0.25, yaw + (b.rand() - 0.5) * 0.3, () => {
+        for (const [from, to] of split ? [[0, split - 0.03], [split + 0.03, 1]] : [[0, 1]]) {
+          b.box(
+            [(to - from) * wide, 0.5, 0.5 + b.rand() * 0.22], b.rand() < 0.3 ? PAINT.stone : "#bdb09a",
+            [((from + to) / 2 - 0.5) * wide, -0.42 + b.rand() * 0.04, (b.rand() - 0.5) * 0.1], (b.rand() - 0.5) * 0.14, { taper: 0.92 }
+          );
+        }
+      });
+    }
+  }
 }
 
 /** Boulder half sunk into the ground. */

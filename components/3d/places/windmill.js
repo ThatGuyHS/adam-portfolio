@@ -1,6 +1,6 @@
 import { SITES } from "@constants/places";
 import { terrainHeight } from "@lib/3d/terrain";
-import { PAINT, cart, door, sack, window } from "@components/3d/places/kit";
+import { PAINT, cart, door, hillSteps, sack, window } from "@components/3d/places/kit";
 import { millstone } from "@components/3d/places/spring";
 
 // The mill on the hill: a boarded smock on a stone foot, tall enough to be the
@@ -105,6 +105,7 @@ function cap(b) {
 }
 
 export default function windmill(b) {
+  hillSteps(b, [mill.x, mill.z], 36);
   b.on(mill.x, mill.z, mill.yaw, () => {
     body(b);
     gallery(b);

@@ -106,9 +106,9 @@ export const TRAILS = [
   [[-84, -28.5], [-84, -2], [-88, 12], [-96, 28], [-102, 44]],
   [[-102, 44], [-92, 57], [-78, 66], [-64, 71]],
   [[-64, 71], [-50, 63], [-38, 53], [-22, 47.5], [-4, 48.5]],
-  [[-4, 48.5], [8, 43], [17, 33], [25, 22], [30.5, 13]],
+  [[-4, 48.5], [8, 43], [15.5, 32], [17, 21], [20, 13], [26, 11]],
   // South to the flower fields.
-  [[40, 20], [48, 31], [56, 44], [64, 56]],
+  [[32, 10.9], [39, 11.4], [43, 15], [44, 21], [48, 31], [56, 44], [64, 56]],
   // North to the windmill, the farm and the tower.
   [[26, -11], [29, -24], [24, -38], [14, -52], [8, -64]],
   [[24, -38], [40, -45], [54, -48.5], [72, -56], [86, -63], [95, -68]],
@@ -148,6 +148,12 @@ export const SITES = {
     lineWest: { x: -0.9, z: 51.6, yaw: 0, r: 0.1 },
     lineEast: { x: 2.2, z: 52.5, yaw: 0, r: 0.1 },
     boat: { x: -6.5, z: 57.2, yaw: 0.06, r: 1, solid: false },
+    // Hay drying in the river meadow, on the way down from the lookout.
+    hay: [
+      { x: -25.6, z: 38.4, yaw: 0.35, w: 4.4, d: 1 },
+      { x: -19.4, z: 36.6, yaw: 0.2, w: 4.4, d: 1 },
+      { x: -13, z: 35.8, yaw: 0.05, w: 4.4, d: 1 },
+    ],
   },
   fields: {
     shed: { x: 48.6, z: 65.6, yaw: 1.35, w: 3, d: 2.4 },
@@ -170,6 +176,12 @@ export const SITES = {
     wagon: { x: 57.2, z: -64, yaw: 0.6, r: 1.4 },
     bales: { x: 71.4, z: -65.4, yaw: 0.3, r: 1.7 },
     coop: { x: 46.6, z: -53.4, yaw: 0.9, w: 1.9, d: 1.4 },
+    // Along the trail down to the harbour.
+    hay: [
+      { x: 73.4, z: -35.6, yaw: -0.75, w: 4.4, d: 1 },
+      { x: 77.2, z: -31.4, yaw: -0.85, w: 4.4, d: 1 },
+      { x: 80.8, z: -26.9, yaw: -0.95, w: 4.4, d: 1 },
+    ],
   },
   tower: {
     tower: { x: 96.5, z: -72.8, yaw: 0, r: 3.8 },
@@ -189,13 +201,29 @@ export const SITES = {
     net: { x: 107, z: -10.8, yaw: 0.35, w: 3.2, d: 0.4 },
     crates: { x: 104.6, z: -8.6, yaw: 0.2, r: 0.9 },
     lamp: { x: 95.9, z: -7.4, yaw: 0.5, r: 0.2 },
+    trestles: { x: 91.6, z: -8.7, yaw: 1.42, w: 1.6, d: 4 },
+    bench: { x: 105.2, z: -18.2, yaw: 0.35, w: 1.8, d: 0.7 },
   },
   islet: {
     light: { x: 122.4, z: 12.6, yaw: Math.PI, r: 1.9 },
     hut: { x: 117.2, z: 10.8, yaw: 2.2, w: 2.5, d: 2 },
     bench: { x: 126.6, z: 8.4, yaw: Math.PI / 2, w: 1.8, d: 0.7 },
+    dinghy: { x: 115.3, z: 4.4, yaw: -2.2, r: 1.1 },
+    rocks: [
+      { x: 126.2, z: 3.9, yaw: 0.4, r: 1.1 },
+      { x: 118.3, z: 6.2, yaw: 2.1, r: 0.8 },
+      { x: 125.9, z: 13.4, yaw: 1.2, r: 0.9 },
+    ],
   },
 };
+
+/** Ground under boards or paving, as [x0, x1, z0, z1]: nothing grows there,
+ *  not even grass. */
+export const PAVED = [
+  [-122.8, -114.7, -47.5, -38], // the viewpoint at the falls
+  [3.6, 9.2, 52.4, 55], // the sauna's terrace
+  [95.5, 110, -9.2, -2], // the quay
+];
 
 /** The ring of standing stones: one for each job in constants/data.js, oldest
  *  first and clockwise from where the trail from the river comes in. */
@@ -246,12 +274,12 @@ export const SIGNPOSTS = [
   { x: 28.6, z: -13.4, arms: [["windmill", [29, -24]], ["farm", [29, -24]], ["harbour", [40, -10.8]]] },
   { x: -81.2, z: -30.4, arms: [["spring", [-98, -39]], ["stones", [-84, -16]], ["village", [-62, -15.5]]] },
   { x: 24.6, z: -41.4, arms: [["windmill", [14, -52]], ["farm", [40, -45]], ["tower", [40, -45]], ["village", [29, -24]]] },
-  { x: 55.6, z: -45.6, arms: [["tower", [72, -56]], ["harbour", [66, -38]], ["windmill", [40, -45]]] },
+  { x: 50.4, z: -44.7, arms: [["tower", [72, -56]], ["harbour", [66, -38]], ["windmill", [40, -45]]] },
   { x: 86.6, z: -16.8, arms: [["harbour", [98, -11.5]], ["islet", [98, -11.5]], ["farm", [76, -26]], ["village", [70, -15]]] },
   { x: -70.4, z: 66.4, arms: [["stones", [-78, 66]], ["tarn", [-50, 63]]] },
-  { x: -1.8, z: 46.2, arms: [["tarn", [-4, 52]], ["lookout", [-22, 47.5]], ["village", [8, 43]]] },
-  { x: 42.8, z: 20.2, arms: [["fields", [48, 31]], ["village", [34, 17]]] },
-  { x: 32.6, z: 14.9, arms: [["tarn", [25, 22]], ["fields", [40, 20]]] },
+  { x: -8.8, z: 45.3, arms: [["tarn", [-4, 52]], ["lookout", [-22, 47.5]], ["village", [8, 43]]] },
+  { x: 45.6, z: 19.8, arms: [["fields", [48, 31]], ["village", [43, 15]]] },
+  { x: 23.4, z: 13.6, arms: [["tarn", [20, 13]], ["fields", [32, 10.9]], ["harbour", [26, 0]]] },
 ].map((post) => ({ ...post, r: 0.25 }));
 
 /** A box as a row of circles along its longer side. */

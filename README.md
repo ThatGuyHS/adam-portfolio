@@ -11,7 +11,7 @@ Live at [www.adampeleback.com](https://www.adampeleback.com).
 - **/about**, **/services**, **/contact**
 - **/experience** — career chart and the full list, both drawn from `experience` in `constants/data.js`
 - **/webbkonsult**, **/testkonsult** (Swedish) and **/discord-bots** — landing pages for the freelance offers
-- **/3d** — *The Village by the River*: the portfolio as a walkable 3D village built with react-three-fiber, with NPCs that narrate career chapters. A written version is always in the markup for crawlers, screen readers and devices without WebGL.
+- **/3d** — *The Village by the River*: the portfolio as a walkable 3D village built with react-three-fiber, with NPCs that narrate career chapters and ten places to find in the valley around it. A written version is always in the markup for crawlers, screen readers and devices without WebGL.
 
 ## Stack
 
@@ -30,11 +30,16 @@ Live at [www.adampeleback.com](https://www.adampeleback.com).
 | Services | `constants/services.js` |
 | Colours, buttons, marker strokes | CSS variables and classes in `styles/globals.css`, mapped to Tailwind names in `tailwind.config.js` |
 | Shared headings, marker, tags | `components/ui.js`; the three landing pages share `components/landing.js` |
-| 3D world and dialogue | `constants/worldData.js`, `constants/dialogues.js` |
+| The village: villagers, stalls, houses, road, dialogue | `constants/worldData.js`, `constants/dialogues.js` |
+| The valley: places, trails, signposts | `constants/places.js`, drawn by `components/3d/places/` |
+| The land and where the water is | `lib/3d/terrain.js` (shape), `ground.js` (colours), `habitat.js` and `scatter.js` (what grows where) |
+| Light, haze and water | `lib/3d/light.js`, `lib/3d/atmosphere.js`, `lib/3d/water.js` |
 | Project screenshots | `public/projects/<name>.jpg` (1440×900, JPEG, also used as og:image) |
 | CV | `public/Adam_Peleback_CV.pdf`, rendered from `docs/cv-source.html` |
 
 The marker colours follow the share card and each has one meaning: amber for web work, lime for testing, blue for esports, green for Discord bots. Everything else stays ink on paper.
+
+In the 3D world everything asks `lib/3d/terrain.js` how high the ground is and where the water starts, so a hill or the river can be moved there and the rest follows. Static things are merged by `StaticBatch`, one batch per place, so places out of view cost nothing. Each place lists its own colliders in `constants/places.js`; after moving something, walk its trail. In development `window.__village` can move the player and pin the camera (see `DevHook.jsx`).
 
 A job added to `experience` needs its title in `LANE_BY_TITLE` in `components/CareerChart.js`; the build stops with a message if it's missing. The chart ends at the month the site was last built.
 

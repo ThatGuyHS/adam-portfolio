@@ -1,3 +1,4 @@
+import airstrip from "@components/3d/places/airstrip";
 import farm from "@components/3d/places/farm";
 import fields from "@components/3d/places/fields";
 import harbour from "@components/3d/places/harbour";
@@ -62,6 +63,7 @@ const BUILDS = {
   "village-east": (b) => {
     landmarks(b, ({ position: [x, z] }) => z < 0 && x >= -5);
     marketRow(b);
+    airstrip(b);
   },
   "village-square": (b) => {
     landmarks(b, ({ position: [, z] }) => z > 0);

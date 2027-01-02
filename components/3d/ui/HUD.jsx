@@ -64,7 +64,7 @@ export default function HUD({ onExit, touch }) {
           <p className="font-serif text-sm leading-tight sm:text-base">
             The Village by the River
           </p>
-          <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-amber-200/60">
+          <p className="mt-0.5 text-[11px] text-amber-200/60 sm:uppercase sm:tracking-[0.18em]">
             Stories heard {heard}/{NPC_COUNT}
           </p>
           <div className="mt-1.5 flex gap-1">
@@ -124,7 +124,7 @@ export default function HUD({ onExit, touch }) {
         <div
           data-ui
           role="status"
-          className="village-found pointer-events-none absolute inset-x-0 top-28 z-20 flex justify-center px-4 sm:top-24"
+          className="village-found pointer-events-none absolute inset-x-0 top-40 z-20 flex justify-center px-4 sm:top-24"
         >
           <div className="rounded-2xl border border-amber-200/30 bg-[#1c1712]/80 px-6 py-3 text-center text-amber-50 backdrop-blur">
             <p className="text-xs text-amber-200/70">You found</p>
@@ -142,8 +142,8 @@ export default function HUD({ onExit, touch }) {
         >
           <div className="rounded-full border border-amber-200/30 bg-[#1c1712]/80 px-5 py-2.5 text-sm text-amber-50 backdrop-blur">
             {touch
-              ? "Steer with the stick · ✋ lands on village grass"
-              : "W/S climb & dive · A/D turn · Shift boost · E lands on village grass"}
+              ? "Steer with the stick · ✋ lands on open grass"
+              : "W/S climb & dive · A/D turn · Shift boost · E lands on open grass"}
           </div>
         </div>
       )}

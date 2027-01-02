@@ -3,11 +3,12 @@ import { terrainHeight } from "@lib/3d/terrain";
 import {
   PAINT, barrel, cart, chimney, door, footing, house, lantern, onWall, porch, roundBale, roundpoleFence, sack, strawBale, window,
 } from "@components/3d/places/kit";
+import { hayRack } from "@components/3d/places/hay";
 
 // The red farm: a house with a glazed porch, a barn big enough to see from the
 // trail, and a roundpole fence the sheep don't respect.
 
-const { house: home, barn, tractor, wagon, bales, coop } = SITES.farm;
+const { house: home, barn, tractor, wagon, bales, coop, hay } = SITES.farm;
 
 function farmhouse(b) {
   const { floor, drop } = footing(home, 0.35);
@@ -81,6 +82,20 @@ function bigBarn(b) {
       for (const u of [-2, 2]) onWall(b, size, side, u, 1.6, () => window(b, { w: 0.66, h: 0.72, lit: side === "left" }));
       onWall(b, size, side, 0, h - 0.28, () => b.box([size.d, 0.18, 0.06], PAINT.white, [0, 0, 0.02], 0, { skip: "k" }));
     }
+    // The back, which the trail from the tower looks down on: byre windows, a
+    // small door and a ladder that never gets put away.
+    for (const u of [-4.9, -3.3, -1.7, 1.5]) onWall(b, size, "back", u, 1.6, () => window(b, { w: 0.72, h: 0.72, lit: u !== -3.3 }));
+    onWall(b, size, "back", -0.1, 0, () => door(b, { w: 1, h: 2, color: PAINT.faluDark, lit: false, steps: 2 }));
+    onWall(b, size, "back", 4, 0, () => {
+      b.box([1.5, 1.3, 0.06], PAINT.white, [0, 2.2, 0.02], 0, { skip: "k" });
+      b.box([1.24, 1.06, 0.06], "#4a332b", [0, 2.32, 0.05], 0, { skip: "k" });
+      for (const s of [-1, 1]) b.beam([s * 0.24, -drop + 0.3, 1.15], [s * 0.24, 2.9, 0.16], 0.08, PAINT.driftwood);
+      for (let i = 0; i < 9; i++) {
+        const t = (i + 0.7) / 9.5;
+        const y = -drop + 0.3 + (2.6 + drop) * t;
+        b.beam([-0.3, y, 1.15 - 0.99 * t], [0.3, y, 1.15 - 0.99 * t], 0.06, PAINT.driftwood, { caps: false });
+      }
+    });
     // Ridge vent with a weathercock.
     b.at([1.2, h + 2.85, 0], 0, () => {
       b.box([1.1, 0.85, 1.1], PAINT.white, [0, 0, 0]);
@@ -179,6 +194,7 @@ export default function farm(b) {
     barrel(b, [-0.9, -0.05, 0.2]);
     sack(b, [-1.5, -0.05, 0.35], 0.4);
   });
+  for (const rack of hay) b.on(rack.x, rack.z, rack.yaw, () => hayRack(b, rack));
   for (const points of Object.values(FENCES)) roundpoleFence(b, points);
 }
 

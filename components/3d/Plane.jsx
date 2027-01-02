@@ -13,7 +13,6 @@ import {
 import { resolveMove } from "@lib/3d/collisions";
 import { boxGeo, coneGeo, cylGeo, sphereGeo } from "@components/3d/materials";
 import { Piece } from "@components/3d/buildings";
-import { GroundPatch } from "@components/3d/props";
 import { consumeLook, consumeWheel, movementIntent } from "@lib/3d/input";
 import { camState, flight, player } from "@lib/3d/playerState";
 import { useVillage } from "@lib/3d/store";
@@ -69,20 +68,14 @@ function dismount(p) {
   camState.pitch = 0.42;
 }
 
-/** The strip itself: dirt patches, a windsock and the freight waiting on it. */
+/** Beside the strip: a windsock and the freight waiting to go. The worn grass
+ *  itself is painted into the land, see lib/3d/ground.js. */
 function Airstrip({ sock }) {
   const sockX = AIRSTRIP.x + 3.5;
   const sockZ = AIRSTRIP.z - 2.5;
   const sockY = groundY(sockX, sockZ);
   return (
     <group>
-      {[-6, 0, 6].map((dx) => (
-        <GroundPatch
-          key={dx}
-          radius={3.4}
-          position={[AIRSTRIP.x + dx, 0, AIRSTRIP.z]}
-        />
-      ))}
       <group position={[sockX, sockY, sockZ]}>
         <Piece geometry={cylGeo(0.06, 0.09, 3.1, 6)} color={PALETTE.woodDark} position={[0, 1.55, 0]} />
         <group ref={sock} position={[0, 2.95, 0]}>

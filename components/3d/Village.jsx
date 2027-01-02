@@ -23,7 +23,7 @@ export default function Village({ quality }) {
 
   return (
     <group>
-      <Terrain />
+      <Terrain quality={quality} />
       <SkyText />
       <River />
       <Boat />
@@ -44,6 +44,7 @@ export default function Village({ quality }) {
             at={stall.position}
             position={[x, terrainHeight(x, z) + 3.3, z]}
             className="village-tag--stall"
+            range={9}
           >
             <span className="village-tag__name">{stall.sign}</span>
             <span className="village-tag__title">
@@ -55,7 +56,7 @@ export default function Village({ quality }) {
       })}
 
       {NPCS.map((npc) => (
-        <NPC key={npc.id} npc={npc} visited={Boolean(visited[npc.id])} />
+        <NPC key={npc.id} npc={npc} visited={Boolean(visited[npc.id])} shadows={quality === "high"} />
       ))}
 
       <Fireworks active={celebrated} />

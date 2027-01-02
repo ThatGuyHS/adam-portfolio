@@ -105,8 +105,10 @@ function bladeMaterial(reach) {
 
 export const GRASS_REACH = 74;
 export const PLANT_REACH = 190;
+export const PLANT_REACH_LOW = 110;
 export const grassMaterial = bladeMaterial(GRASS_REACH);
 export const plantMaterial = bladeMaterial(PLANT_REACH);
+export const plantMaterialLow = bladeMaterial(PLANT_REACH_LOW);
 
 /** A BufferGeometry around the arrays chunks.js and landMesh.js hand out. */
 export function toGeometry({ position, color, index, center, radius }) {

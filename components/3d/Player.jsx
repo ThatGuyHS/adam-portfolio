@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { boxGeo, coneGeo, cylGeo, sphereGeo } from "@components/3d/materials";
 import { Piece } from "@components/3d/buildings";
+import ContactShadow from "@components/3d/ContactShadow";
 import { clearView, resolveMove } from "@lib/3d/collisions";
 import { consumeLook, consumeWheel, movementIntent } from "@lib/3d/input";
 import { camState, flight, player } from "@lib/3d/playerState";
@@ -12,10 +13,11 @@ import { BRIDGE, clamp, damp, groundY } from "@lib/3d/terrain";
 const WALK_SPEED = 5.4;
 const RUN_SPEED = 9.2;
 const CAMERA_TARGET_HEIGHT = 1.45;
-const CAMERA_CLOSEST = 2.4; // how near a wall may push the camera
+const CAMERA_CLOSEST = 2; // how near a wall may push the camera
 const CAMERA_JUMP = 45; // further than this is travel by map: cut, don't glide
 
-export default function Player() {
+export default function Player({ shadows = true }) {
+  const spot = useRef();
   const root = useRef();
   const legs = useRef([]);
   const arms = useRef([]);
@@ -101,6 +103,16 @@ export default function Player() {
       root.current.position.copy(player.position);
       root.current.rotation.y = player.facing;
     }
+    if (spot.current) {
+      // Tilted with the ground, in the walker's own turned frame.
+      const { x, z } = player.position;
+      const east = (groundY(x + 0.4, z) - groundY(x - 0.4, z)) / 0.8;
+      const south = (groundY(x, z + 0.4) - groundY(x, z - 0.4)) / 0.8;
+      const sin = Math.sin(player.facing);
+      const cos = Math.cos(player.facing);
+      spot.current.rotation.x = -Math.atan(east * sin + south * cos);
+      spot.current.rotation.z = Math.atan(east * cos - south * sin);
+    }
     const stride = player.speed * 0.42;
     const phase = performance.now() * 0.006 * Math.max(1, player.speed * 0.6);
     legs.current.forEach((leg, i) => {
@@ -111,8 +123,8 @@ export default function Player() {
     });
 
     // --- camera follow ------------------------------------------------
-    // With a house behind you the camera comes in close and looks over your
-    // head, instead of ending up in somebody's kitchen.
+    // With a house behind you the camera comes in close and down to your
+    // shoulder, under the eaves, instead of ending up in somebody's kitchen.
     const wanted = Math.cos(camState.pitch) * camState.distance;
     const room = clearView(
       player.position.x,
@@ -126,9 +138,8 @@ export default function Player() {
     const desiredZ = player.position.z + Math.cos(camState.yaw) * horizontal;
     const desiredY =
       player.position.y +
-      Math.sin(camState.pitch) * camState.distance +
-      0.8 +
-      (wanted - horizontal) * 0.25;
+      Math.sin(camState.pitch) * camState.distance * (0.3 + 0.7 * reach.current) +
+      0.8;
 
     const travelled =
       Math.hypot(desiredX - smoothed.current.x, desiredZ - smoothed.current.z) >
@@ -157,6 +168,7 @@ export default function Player() {
 
   return (
     <group ref={root}>
+      {!shadows && <ContactShadow ref={spot} position={[0, 0.07, 0]} />}
       {[-0.17, 0.17].map((offset, i) => (
         <group
           key={offset}

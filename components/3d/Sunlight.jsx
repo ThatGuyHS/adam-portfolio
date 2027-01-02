@@ -94,7 +94,7 @@ export default function Sunlight({ shadows }) {
         intensity={sun.intensity}
         castShadow={shadows}
         shadow-mapSize={[MAP_SIZE, MAP_SIZE]}
-        shadow-bias={-0.0006}
+        shadow-bias={-0.0002}
         shadow-normalBias={0.05}
         shadow-camera-near={10}
         shadow-camera-far={DISTANCE * 2}

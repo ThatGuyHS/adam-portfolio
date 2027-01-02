@@ -5,8 +5,10 @@ import { Blocks, plantBlocks } from "@components/3d/Scatter";
 import {
   GRASS_REACH,
   PLANT_REACH,
+  PLANT_REACH_LOW,
   grassMaterial,
   plantMaterial,
+  plantMaterialLow,
 } from "@components/3d/foliage";
 
 // The small life: grass close by, flowers, ferns, reeds and crops a good deal
@@ -39,15 +41,15 @@ export default function Flora({ quality }) {
   // only thinned if that turns out to have been too much.
   const planted = useRef(quality);
   const grass = useMemo(() => plantBlocks(growGrass(planted.current), 45, 0.45), []);
-  const plants = useMemo(() => plantBlocks(growPlants(), 90, 0.4, planted.current), []);
+  const plants = useMemo(() => plantBlocks(growPlants(), 90, 0.31, planted.current), []);
   const thin = lean && planted.current !== "low";
   const grassGroup = useReach(grass, GRASS_REACH, thin);
-  const plantGroup = useReach(plants, PLANT_REACH, lean);
+  const plantGroup = useReach(plants, lean ? PLANT_REACH_LOW : PLANT_REACH, lean);
 
   return (
     <>
       <Blocks blocks={grass} material={grassMaterial} lean={thin} groupRef={grassGroup} />
-      <Blocks blocks={plants} material={plantMaterial} lean={lean} groupRef={plantGroup} />
+      <Blocks blocks={plants} material={lean ? plantMaterialLow : plantMaterial} lean={lean} groupRef={plantGroup} />
     </>
   );
 }

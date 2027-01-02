@@ -1,13 +1,13 @@
 import { SITES } from "@constants/places";
 import { DECKS, WATER_Y, shoreDistance, terrainHeight } from "@lib/3d/terrain";
 import {
-  PAINT, afloat, barrel, crate, door, house, hull, lampPost, onWall, plank, rope, rowboat, window,
+  PAINT, afloat, barrel, bench, crate, door, house, hull, lampPost, onWall, plank, rope, rowboat, window,
 } from "@components/3d/places/kit";
 
 // The harbour: boathouses with their feet in the water, a quay, and the boats
 // that were in when you got here. The pier itself is one of the DECKS.
 
-const { boathouses, net, crates, lamp } = SITES.harbour;
+const { boathouses, net, crates, lamp, trestles, bench: seat } = SITES.harbour;
 const PIER = DECKS.find((deck) => deck.id === "harbour-pier");
 
 /** Where the water starts at a given x along the quay. */
@@ -139,7 +139,7 @@ function nets(b) {
   const sag = (x, y) => 2 - y * (1.35 + 0.22 * Math.sin(x * 2.2 + 0.6));
   b.as("sway", () =>
     b.moving(wave, () => {
-      const [nx, ny] = [15, 7];
+      const [nx, ny] = b.low ? [9, 5] : [15, 7];
       const ribbon = (p, q, dx, dy) => b.quad([p[0] - dx, p[1] - dy, 0.05], [q[0] - dx, q[1] - dy, 0.05], [q[0] + dx, q[1] + dy, 0.05], [p[0] + dx, p[1] + dy, 0.05], cord);
       const at = (i, j) => {
         const x = -w / 2 + (w * i) / nx;
@@ -152,11 +152,27 @@ function nets(b) {
   for (let i = 0; i < 6; i++) b.ball(0.09, i % 2 ? "#e07a4a" : PAINT.white, [-w / 2 + 0.3 + i * 0.52, 0.06 + 0.5, 0.1]);
 }
 
+/** A rowing boat keel up on trestles, half way through its spring coat. */
+function onTrestles(b) {
+  for (const z of [-1.1, 1.1]) {
+    b.beam([-0.75, 0.72, z], [0.75, 0.72, z], 0.12, PAINT.driftwood);
+    for (const s of [-1, 1]) for (const e of [-1, 1]) b.beam([s * 0.6, 0.72, z], [s * 0.72, -0.15, z + e * 0.3], 0.08, PAINT.driftwood, { caps: false });
+  }
+  // Keel up: turned half way round its own length.
+  b.at([0, 1.38, 0], [0, 0, Math.PI], () => hull(b, { color: PAINT.falu, inside: PAINT.birch, rim: PAINT.white, stern: 0.45 }));
+  b.box([0.07, 0.09, 3.1], PAINT.white, [0, 1.37, 0], 0, { skip: "b" });
+  b.tube(0.14, 0.16, 0.24, PAINT.iron, [1.15, 0, 0.5], 0, { sides: 8, topColor: PAINT.falu });
+  b.tube(0.12, 0.14, 0.2, PAINT.cream, [1.35, 0, 0.05], 0, { sides: 8, topColor: PAINT.white });
+  b.box([0.5, 0.42, 0.42], PAINT.timber, [-1.2, 0, 1.1], 0.4);
+}
+
 export default function harbour(b) {
   boathouses.forEach((site, i) => boathouse(b, site, SHEDS[i]));
   quay(b);
   b.on(lamp.x, lamp.z, lamp.yaw, () => lampPost(b, { h: 2.7 }));
   b.on(net.x, net.z, net.yaw, () => nets(b));
+  b.on(trestles.x, trestles.z, trestles.yaw, () => onTrestles(b));
+  b.on(seat.x, seat.z, seat.yaw, () => bench(b, { w: seat.w }));
 
   b.on(crates.x, crates.z, crates.yaw, () => {
     crate(b, [-0.35, 0.05, 0], 0.1, { s: 0.7 });

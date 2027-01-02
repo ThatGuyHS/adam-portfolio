@@ -34,6 +34,12 @@ export const SPAWN = { x: -44, z: -13.5, yaw: -Math.PI / 2 };
  *  west down the strip so takeoff runs back over the village. */
 export const AIRSTRIP = { x: 44, z: -16.5, yaw: -Math.PI / 2 };
 
+/** Distance outside the mown strip, negative on it. Round at both ends. */
+export function stripDistance(x, z) {
+  const along = Math.max(0, Math.abs(x - AIRSTRIP.x) - 8.5);
+  return Math.hypot(along, z - AIRSTRIP.z) - 3.2;
+}
+
 /**
  * Villagers. Each one carries a chapter of the career; `experience` lists the
  * roles from constants/data.js they speak for, so the story stays anchored to
@@ -184,7 +190,7 @@ export const STREET = {
     { x: -40.6, z: -10.4, yaw: Math.PI, r: 0.2 },
     { x: -29.2, z: -10.2, yaw: Math.PI, r: 0.2 },
     { x: -17.6, z: -10, yaw: Math.PI, r: 0.2 },
-    { x: 29.4, z: 10.4, yaw: 0.3, r: 0.2 },
+    { x: 29.4, z: 9.9, yaw: 0.3, r: 0.2 },
     { x: 36.9, z: 21.6, yaw: -2.4, r: 0.2 },
   ],
   benches: [
@@ -193,8 +199,8 @@ export const STREET = {
     { x: 5.4, z: -15.2, yaw: 0.2, w: 1.8, d: 0.7, r: 0.8 },
   ],
   planters: [
-    { x: 26.9, z: 16.2, r: 0.55 },
-    { x: 33.9, z: 14.4, r: 0.55 },
+    { x: 26.4, z: 20.8, r: 0.55 },
+    { x: 36.3, z: 14.2, r: 0.55 },
     { x: -19.6, z: -15.3, r: 0.55 },
   ],
   innTable: { x: -27, z: -14.9, yaw: -0.1, r: 1.25 },
@@ -254,7 +260,7 @@ export const INTERACTABLES = [
     id: place.id,
     kind: place.kind ?? "place",
     label: place.name,
-    action: place.kind === "timeline" ? "Read" : "Look around",
+    action: place.kind === "timeline" ? "Read" : "Look",
     position: place.position,
     range: 3.4,
   })),
@@ -285,15 +291,17 @@ export const PATH_POINTS = [
   [21, -11.6],
   [26, -11],
   [26, 11],
-  [30.5, 13],
-  [34, 17],
-  [40, 20],
+  [32, 10.9],
+  [32.7, 13.3],
+  [33.7, 15.6],
+  [34, 18.3],
 ];
 
 /** Solid things the player bumps into, as circles on the XZ plane. */
 export const COLLIDERS = [
   ...LANDMARKS.filter((l) => l.kind !== "signpost" && l.kind !== "mailbox").map(
-    (l) => ({ x: l.position[0], z: l.position[1], r: l.radius })
+    // `low`: the camera can see over it.
+    (l) => ({ x: l.position[0], z: l.position[1], r: l.radius, low: l.kind === "fountain" })
   ),
   ...NPCS.map((n) => ({ x: n.position[0], z: n.position[1], r: 0.85 })),
   ...STALLS.map((s) => ({ x: s.position[0], z: s.position[1], r: 1.5 })),

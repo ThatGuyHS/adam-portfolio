@@ -9,6 +9,7 @@ import { gull } from "@components/3d/places/harbour";
 /** Birch log: white bark with a few dark scars. */
 function birchLog(b, from, to, size) {
   b.beam(from, to, size, PAINT.birchBark, { sides: 6, caps: true });
+  if (b.low && size < 0.16) return; // the rails are in scars from end to end
   const scars = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) / 0.7));
   for (let i = 0; i < scars; i++) {
     const t = (i + 0.25 + b.rand() * 0.5) / scars;
@@ -161,7 +162,10 @@ const DECK_STYLES = {
       b.at([s * (halfX - 0.16), y, z], (-s * Math.PI) / 2, () => lampPost(b, { h: 2.5 }));
     }
     // Ramp up from the quay.
-    plank(b, [0, y - 0.42, -halfZ - 1.1], [0, y, -halfZ + 0.05], halfX * 2 - 0.1, PAINT.timber, 0.1);
+    for (let i = 0; i < 4; i++) {
+      const at = (k) => [0, y - 0.42 + k * 0.42, -halfZ - 1.1 + k * 1.15];
+      plank(b, at(i / 4), at((i + 0.9) / 4), halfX * 2 - 0.1 - b.rand() * 0.12, i === 1 ? PAINT.driftwood : PAINT.timber, 0.1);
+    }
     ladder(b, [0.7, y, halfZ]);
     crate(b, [1.15, y, halfZ - 1.6], 0.2, { s: 0.6 });
     crate(b, [1.1, y, halfZ - 2.4], -0.3, { s: 0.52, color: "#7f9ea3" });

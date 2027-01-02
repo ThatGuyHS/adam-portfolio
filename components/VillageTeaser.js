@@ -3,7 +3,7 @@ import { getImageProps } from "next/image";
 import Link from "next/link";
 
 const ALT =
-  "The village in 3D: a figure on a pier by the river, a red and white lighthouse, market stalls, a sailing boat and a bridge";
+  "The village in 3D: a figure on a pier by the river, a red and white lighthouse, market stalls, a sailing boat, and a windmill on the hill behind";
 
 // The picture is a screenshot of /3d with the interface hidden, only cropped.
 // Phones get a tighter crop of the same frame, so the figure stays readable.
@@ -11,14 +11,14 @@ export default function VillageTeaser() {
   const {
     props: { srcSet: wideSrcSet, sizes: wideSizes },
   } = getImageProps({
-    src: "/village-river.jpg",
+    src: "/village-valley.jpg",
     alt: ALT,
     width: 2800,
     height: 1300,
     sizes: "(min-width: 1760px) 1720px, 100vw",
   });
   const { props: phone } = getImageProps({
-    src: "/village-river-phone.jpg",
+    src: "/village-valley-phone.jpg",
     alt: ALT,
     width: 1200,
     height: 1230,

@@ -103,7 +103,7 @@ function World({ quality, onReady }) {
 
       <Suspense fallback={null}>
         <Village quality={detail} />
-        <Player />
+        <Player shadows={shadows} />
         <Clouds quality={detail} />
         <Birds />
         <Air quality={detail} />

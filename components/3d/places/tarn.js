@@ -3,10 +3,11 @@ import { WATER_Y, terrainHeight } from "@lib/3d/terrain";
 import {
   PAINT, afloat, bench, chimney, door, footing, house, lantern, onWall, rope, rowboat, washingLine, window, woodpile,
 } from "@components/3d/places/kit";
+import { hayRack } from "@components/3d/places/hay";
 
 // The sauna by the Mirror Tarn. Warm first, then the jetty.
 
-const { sauna, woodpile: wood, lineWest, lineEast, boat } = SITES.tarn;
+const { sauna, woodpile: wood, lineWest, lineEast, boat, hay } = SITES.tarn;
 
 export default function tarn(b) {
   const { floor, drop } = footing(sauna, 0.28);
@@ -34,6 +35,8 @@ export default function tarn(b) {
     b.tube(0.16, 0.2, 0.26, PAINT.birch, [1.5, -0.08, sauna.d / 2 + 0.6], 0, { sides: 8, topColor: "#7fb0bd" });
     b.tube(0.14, 0.14, 0.03, PAINT.timberDark, [1.5, 0.1, sauna.d / 2 + 0.6], 0, { sides: 8 });
   });
+
+  for (const rack of hay) b.on(rack.x, rack.z, rack.yaw, () => hayRack(b, rack));
 
   b.on(wood.x, wood.z, wood.yaw, () => woodpile(b, { w: wood.w, h: 1.15, d: wood.d }));
 

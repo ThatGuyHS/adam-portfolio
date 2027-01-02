@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { PLACES } from "@constants/places";
@@ -59,20 +59,34 @@ export function ProximitySensor() {
 export function SelectionRing() {
   const nearest = useVillage((state) => state.nearest);
   const ring = useRef();
-  const geometry = useMemo(() => new THREE.RingGeometry(1.05, 1.35, 28), []);
+  // Draped over the ground it lies on, or a slope would cut it in half.
+  const geometry = useMemo(() => {
+    if (!nearest) return null;
+    const [cx, cz] = nearest.position;
+    const middle = groundY(cx, cz);
+    const shape = new THREE.RingGeometry(1.05, 1.35, 36);
+    shape.rotateX(-Math.PI / 2);
+    const points = shape.attributes.position;
+    for (let i = 0; i < points.count; i++) {
+      points.setY(i, groundY(cx + points.getX(i), cz + points.getZ(i)) - middle);
+    }
+    shape.computeBoundingSphere();
+    return shape;
+  }, [nearest]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
 
   useFrame((state) => {
     if (!ring.current || !nearest) return;
     const pulse = 1 + Math.sin(state.clock.elapsedTime * 3) * 0.06;
-    ring.current.scale.setScalar(pulse);
+    ring.current.scale.set(pulse, 1, pulse);
   });
 
   if (!nearest) return null;
   const [x, z] = nearest.position;
 
   return (
-    // dispose={null}: the geometry has to outlive the mesh (it unmounts every
-    // time you step out of range) and the material is a shared cache entry.
+    // dispose={null}: the material is a shared cache entry, and the effect
+    // above takes care of the geometry.
     <mesh
       ref={ring}
       dispose={null}
@@ -84,8 +98,7 @@ export function SelectionRing() {
         depthWrite: false,
         side: THREE.DoubleSide,
       })}
-      position={[x, groundY(x, z) + 0.08, z]}
-      rotation={[-Math.PI / 2, 0, 0]}
+      position={[x, groundY(x, z) + 0.1, z]}
     />
   );
 }

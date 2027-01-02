@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { boxGeo, coneGeo, cylGeo, sphereGeo } from "@components/3d/materials";
 import { Piece } from "@components/3d/buildings";
+import ContactShadow from "@components/3d/ContactShadow";
 import Tag from "@components/3d/Tag";
 import { damp, terrainHeight } from "@lib/3d/terrain";
 import { player } from "@lib/3d/playerState";
@@ -12,7 +13,7 @@ import { player } from "@lib/3d/playerState";
 
 const NOTICE_RANGE = 7;
 
-export default function NPC({ npc, visited }) {
+export default function NPC({ npc, visited, shadows = true }) {
   const group = useRef();
   const torso = useRef();
   const leftArm = useRef();
@@ -55,6 +56,7 @@ export default function NPC({ npc, visited }) {
 
   return (
     <group ref={group} position={[x, y, z]} rotation={[0, npc.faceYaw, 0]}>
+      {!shadows && <ContactShadow position={[0, 0.07, 0]} />}
       {[-0.16, 0.16].map((offset) => (
         <Piece key={offset} geometry={boxGeo(0.24, 0.72, 0.26)} color={trousers} position={[offset, 0.36, 0]} />
       ))}

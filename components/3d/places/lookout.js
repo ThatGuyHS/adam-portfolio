@@ -1,6 +1,6 @@
 import { SITES } from "@constants/places";
 import { terrainHeight } from "@lib/3d/terrain";
-import { PAINT, bench, boulder, flagpole } from "@components/3d/places/kit";
+import { PAINT, bench, boulder, flagpole, hillSteps } from "@components/3d/places/kit";
 
 // The lookout: a flag you can see from the village, a bench facing the river,
 // and a beacon pyre, the kind that used to pass a warning from hill to hill.
@@ -50,6 +50,7 @@ export default function lookout(b) {
     const [x, z] = [-64 + Math.sin(a) * r * 1.25, 72.9 + Math.cos(a) * r * 0.9];
     b.tube(0.44 + b.rand() * 0.16, 0.42, 0.14, i % 3 ? PAINT.stone : PAINT.stoneDark, [x, terrainHeight(x, z) - 0.08, z], b.rand() * 3, { sides: 6 });
   }
+  hillSteps(b, [-64, 74], 32);
   b.on(seat.x, seat.z, seat.yaw, () => bench(b, { w: seat.w }));
   b.on(flag.x, flag.z, flag.yaw, () => flagpole(b, { h: 9.5, w: 3.4 }));
   b.on(spyglass.x, spyglass.z, spyglass.yaw + 0.5, telescope);

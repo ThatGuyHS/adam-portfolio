@@ -1,12 +1,12 @@
 import { ISLET, terrainHeight } from "@lib/3d/terrain";
 import { SITES } from "@constants/places";
-import { PAINT, bench, boulder, door, footing, house, lightTower, onTower, onWall, window } from "@components/3d/places/kit";
+import { PAINT, bench, boulder, door, footing, house, lightTower, onTower, onWall, rope, rowboat, window } from "@components/3d/places/kit";
 import { gull } from "@components/3d/places/harbour";
 
 // The islet: a beacon, the shed its keeper kept the oil in, and a bench with
 // nothing in front of it but water.
 
-const { light, hut, bench: seat } = SITES.islet;
+const { light, hut, bench: seat, dinghy, rocks } = SITES.islet;
 
 /** The lamp, in world coordinates. */
 export const LAMP = [light.x, terrainHeight(light.x, light.z) + 7.15, light.z];
@@ -37,6 +37,29 @@ export default function islet(b) {
   });
 
   b.on(seat.x, seat.z, seat.yaw, () => bench(b, { w: seat.w }));
+
+  // Flat stones from the boardwalk up to the keeper's door.
+  for (let i = 0; i < 9; i++) {
+    const z = 2.5 + i * 0.92;
+    const x = 122 + Math.sin(i * 0.9) * 0.28 + (i / 8) * 0.35;
+    b.on(x, z, b.rand() * 3, () => b.tube(0.42 + b.rand() * 0.14, 0.4, 0.13, i % 3 ? PAINT.stone : PAINT.stoneDark, [0, -0.07, 0], 0, { sides: 6 }));
+  }
+
+  // The rock comes through the turf here and there.
+  for (const { x, z, yaw, r } of rocks) {
+    b.on(x, z, yaw, () => {
+      boulder(b, [0, -0.1, 0], [r * 1.15, r * 0.62, r * 0.85], "#b5aa9a", true);
+      boulder(b, [r * 0.85, -0.15, r * 0.35], [r * 0.6, r * 0.4, r * 0.55], PAINT.stone);
+    });
+  }
+
+  // The keeper's dinghy, pulled up on the sand and tied to a stake.
+  b.at([dinghy.x, terrainHeight(dinghy.x, dinghy.z) - 0.02, dinghy.z], [0.1, dinghy.yaw, 0.14], () =>
+    rowboat(b, { color: "#5f9a86", inside: PAINT.birch, rim: PAINT.white, length: 3.2 })
+  );
+  const stake = [117.1, terrainHeight(117.1, 5.7), 5.7];
+  b.tube(0.07, 0.06, 0.95, PAINT.timberDark, [stake[0], stake[1] - 0.35, stake[2]], 0, { sides: 6 });
+  rope(b, [stake[0], stake[1] + 0.5, stake[2]], [116.2, terrainHeight(116.2, 5) + 0.5, 5], { sag: 0.08 });
 
   // Rocks around the shore, thickest on the sea side.
   for (let i = 0; i < 30; i++) {
