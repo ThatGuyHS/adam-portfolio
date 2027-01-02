@@ -26,10 +26,10 @@ const CRUISE = 16;
 const BOOST = 23;
 const CLIMB = 6.5;
 const TURN_RATE = 1.15;
-const CEILING = 40;
+const CEILING = 62;
 const FLOOR_CLEARANCE = 2.4; // metres kept between belly and terrain
 // An ellipse over the outlands, sized so the mountain ring stays scenery.
-const BOUNDS = { x: 290, z: 230 };
+const BOUNDS = { x: 380, z: 320 };
 const STILL = { x: 0, y: 0, running: false };
 
 // Landing needs dry ground and enough margin that the pilot steps out inside

@@ -1,15 +1,16 @@
 import { Suspense, memo, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, Sky } from "@react-three/drei";
-import { FOG } from "@constants/worldData";
+import * as THREE from "three";
 import Village from "@components/3d/Village";
 import Player from "@components/3d/Player";
+import DevHook from "@components/3d/DevHook";
 import { flight } from "@lib/3d/playerState";
+import { FOG, SUN } from "@lib/3d/light";
 import { damp } from "@lib/3d/terrain";
 
 // Late afternoon, sun low in the west — the whole village is lit by one warm
 // directional light plus a sky-coloured hemisphere fill.
-const SUN = [-90, 26, 38];
 
 // On the ground the haze keeps the village cosy; from the plane it would hide
 // everything worth flying to, so the fog breathes out on takeoff and back in
@@ -89,8 +90,14 @@ function World({ quality, onReady }) {
       frameloop={warm ? "always" : "never"}
       shadows={shadows}
       dpr={[1, quality === "low" || degraded ? 1 : 1.75]}
-      camera={{ fov: 52, near: 0.4, far: 950, position: [-52, 8, -8] }}
-      gl={{ antialias: quality === "high", powerPreference: "high-performance" }}
+      camera={{ fov: 52, near: 0.4, far: 1300, position: [-52, 8, -8] }}
+      gl={{
+        antialias: quality === "high",
+        powerPreference: "high-performance",
+        // Neutral keeps the palette close to the hex values it was picked in;
+        // the default filmic curve turned every green nearly black.
+        toneMapping: THREE.NeutralToneMapping,
+      }}
     >
       <PerformanceMonitor onDecline={() => setDegraded(true)} />
 
@@ -126,6 +133,7 @@ function World({ quality, onReady }) {
       <Suspense fallback={null}>
         <Village quality={degraded ? "low" : quality} />
         <Player />
+        {process.env.NODE_ENV !== "production" && <DevHook />}
         <ShaderPrewarm onDone={markWarm} />
       </Suspense>
 

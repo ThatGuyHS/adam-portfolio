@@ -2,10 +2,11 @@
 // in the world — the components just read this file and render what they find.
 //
 // The river runs west→east along +X and the career runs with it: upstream
-// (negative X) is 2017, downstream (positive X) is today.
+// (negative X) is 2017, downstream (positive X) is today. The country around
+// the village is in constants/places.js, trees and flowers in lib/3d/scatter.js.
 
 import userData from "@constants/data";
-import { PIER, mulberry32, terrainHeight } from "@lib/3d/terrain";
+import { PLACES, PLACE_COLLIDERS, TRAILS } from "@constants/places";
 
 export const PALETTE = {
   grass: "#7ea452",
@@ -26,10 +27,6 @@ export const PALETTE = {
   waterDeep: "#2f6f96",
   waterShallow: "#61a8bf",
 };
-
-/** Warm haze for the golden-hour look. The water shader fogs itself by hand,
- *  so these numbers have to be shared rather than left to the scene. */
-export const FOG = { color: "#f0cfa2", near: 46, far: 152 };
 
 export const SPAWN = { x: -44, z: -13.5, yaw: -Math.PI / 2 };
 
@@ -230,6 +227,14 @@ export const INTERACTABLES = [
     position: [AIRSTRIP.x, AIRSTRIP.z],
     range: 4,
   },
+  ...PLACES.map((place) => ({
+    id: place.id,
+    kind: place.kind ?? "place",
+    label: place.name,
+    action: place.kind === "timeline" ? "Read" : "Look around",
+    position: place.position,
+    range: 3.4,
+  })),
 ];
 
 /** Order of the glowing stones for visitors who'd rather be shown around. */
@@ -274,33 +279,39 @@ export const COLLIDERS = [
   // never really walked into.
   { x: AIRSTRIP.x, z: AIRSTRIP.z, r: 1.7 },
   { x: AIRSTRIP.x + 3.5, z: AIRSTRIP.z - 2.5, r: 1 },
+  ...PLACE_COLLIDERS,
 ];
 
-/** Shortest distance from a point to the dirt road, used for both the path
- *  texture on the terrain and for keeping scattered trees off the road. */
+// Trails are a little narrower than the village road, so their distance is
+// padded; segments carry their own bounds because the terrain asks this
+// question once per vertex.
+const TRAIL_PAD = 0.5;
+const SEGMENTS = [
+  { points: PATH_POINTS, pad: 0 },
+  ...TRAILS.map((points) => ({ points, pad: TRAIL_PAD })),
+].flatMap(({ points, pad }) =>
+  points.slice(1).map(([bx, bz], i) => {
+    const [ax, az] = points[i];
+    return { ax, az, dx: bx - ax, dz: bz - az, len2: (bx - ax) ** 2 + (bz - az) ** 2 || 1, pad };
+  })
+);
+
+/** Shortest distance from a point to the nearest road or trail, used for the
+ *  worn ground on the terrain and for keeping trees and grass off it. */
 export function distanceToPath(x, z) {
   let best = Infinity;
-  for (let i = 0; i < PATH_POINTS.length - 1; i++) {
-    const [ax, az] = PATH_POINTS[i];
-    const [bx, bz] = PATH_POINTS[i + 1];
-    const dx = bx - ax;
-    const dz = bz - az;
-    const len2 = dx * dx + dz * dz || 1;
-    let t = ((x - ax) * dx + (z - az) * dz) / len2;
+  for (const s of SEGMENTS) {
+    let t = ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.len2;
     t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const d2 = (x - (ax + dx * t)) ** 2 + (z - (az + dz * t)) ** 2;
-    if (d2 < best) best = d2;
+    const d = Math.hypot(x - (s.ax + s.dx * t), z - (s.az + s.dz * t)) + s.pad;
+    if (d < best) best = d;
   }
-  return Math.sqrt(best);
+  return best;
 }
 
-function nearPath(x, z, margin) {
-  return distanceToPath(x, z) < margin;
-}
-
-function blocked(x, z, margin) {
-  if (Math.abs(z) < 11) return true; // river, banks and the riverside road
-  if (nearPath(x, z, margin + 1.5)) return true;
+/** True where nothing should grow: roads, the runway, buildings, places. */
+export function isBuiltOn(x, z, margin = 0) {
+  if (distanceToPath(x, z) < margin + 1.5) return true;
   // Keep the airstrip clear of trees and rocks: the plane needs its runway.
   if (
     x > AIRSTRIP.x - 12 &&
@@ -312,66 +323,9 @@ function blocked(x, z, margin) {
   for (const c of COLLIDERS) {
     if ((x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + margin) ** 2) return true;
   }
+  for (const p of PLACES) {
+    const r = p.clear + margin * 0.5;
+    if ((x - p.centre[0]) ** 2 + (z - p.centre[1]) ** 2 < r * r) return true;
+  }
   return false;
 }
-
-/** Trees and rocks, scattered once from a fixed seed and reused every visit. */
-function scatter({ seed, count, margin, minZ, maxZ, halfX, variants }) {
-  const rand = mulberry32(seed);
-  const out = [];
-  let attempts = 0;
-  while (out.length < count && attempts < count * 40) {
-    attempts++;
-    const x = (rand() * 2 - 1) * halfX;
-    const side = rand() < 0.55 ? -1 : 1;
-    const z = side * (minZ + rand() * (maxZ - minZ));
-    if (blocked(x, z, margin)) continue;
-    out.push({
-      position: [x, terrainHeight(x, z), z],
-      rotation: rand() * Math.PI * 2,
-      scale: 0.7 + rand() * 0.7,
-      variant: Math.floor(rand() * variants),
-    });
-  }
-  return out;
-}
-
-export const TREES = scatter({
-  seed: 20240817,
-  count: 130,
-  margin: 2.6,
-  minZ: 12,
-  maxZ: 33,
-  halfX: 56,
-  variants: 3,
-});
-
-export const ROCKS = scatter({
-  seed: 771,
-  count: 55,
-  margin: 1.6,
-  minZ: 11,
-  maxZ: 32,
-  halfX: 56,
-  variants: 2,
-});
-
-/** Reeds hug the waterline, so they get their own pass along the shore. */
-export const REEDS = (() => {
-  const rand = mulberry32(4242);
-  const out = [];
-  for (let i = 0; i < 150; i++) {
-    const x = (rand() * 2 - 1) * 58;
-    const side = rand() < 0.5 ? -1 : 1;
-    const z = side * (8.2 + rand() * 1.6);
-    if (Math.abs(x - 26) < 4) continue; // keep the bridge landing clear
-    if (Math.abs(x - PIER.x) < 2.5) continue;
-    out.push({
-      position: [x, terrainHeight(x, z) - 0.1, z],
-      rotation: rand() * Math.PI,
-      scale: 0.6 + rand() * 0.8,
-      variant: 0,
-    });
-  }
-  return out;
-})();

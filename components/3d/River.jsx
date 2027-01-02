@@ -1,7 +1,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { FOG, PALETTE } from "@constants/worldData";
+import { PALETTE } from "@constants/worldData";
+import { FOG } from "@lib/3d/light";
 import { WATER_Y } from "@lib/3d/terrain";
 
 // The river is one long plane with a hand-written shader: rolling waves in the

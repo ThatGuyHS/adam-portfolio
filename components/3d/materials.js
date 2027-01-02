@@ -46,9 +46,28 @@ export function mat(color, options = {}) {
       material.emissive = new THREE.Color(emissive);
       material.emissiveIntensity = emissiveIntensity;
     }
+    // Nothing but a colour: StaticBatch can bake it into the vertices and draw
+    // every such piece with one shared material.
+    material.userData.plain =
+      !emissive &&
+      !material.transparent &&
+      flatShading &&
+      side === THREE.FrontSide &&
+      blending === THREE.NormalBlending &&
+      depthWrite;
     materialCache.set(key, material);
   }
   return material;
+}
+
+let bakedMaterial = null;
+
+/** The one material behind every batch of plain pieces; see StaticBatch. */
+export function vertexColorMat() {
+  if (!bakedMaterial) {
+    bakedMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  }
+  return bakedMaterial;
 }
 
 function cachedGeometry(key, build) {
@@ -119,6 +138,8 @@ export function pyramidGeo(width, height) {
 export function disposeSceneCaches() {
   materialCache.forEach((m) => m.dispose());
   geometryCache.forEach((g) => g.dispose());
+  bakedMaterial?.dispose();
+  bakedMaterial = null;
   materialCache.clear();
   geometryCache.clear();
 }

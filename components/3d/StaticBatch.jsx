@@ -1,12 +1,16 @@
 import { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { vertexColorMat } from "@components/3d/materials";
 
-// The village is built from hundreds of small pieces that share a handful of
-// materials but are still one draw call each (twice with shadows). After the
-// children mount, this merges every static mesh under it into one mesh per
-// material and hides the originals, which cuts the draw calls per frame by
-// an order of magnitude.
+// The world is built from thousands of small pieces that would each be a draw
+// call (two with shadows). After the children mount, this merges every static
+// mesh under it and hides the originals. Plain coloured pieces have their
+// colour baked into the vertices, so a whole batch of them is a single draw;
+// anything glowing keeps its own material and is merged per material.
+//
+// Give each place its own batch rather than wrapping the whole world in one:
+// a batch is culled as a unit, and one that spans the map is always on screen.
 //
 // Left alone: anything under an object with userData.dynamic (the parts that
 // useFrame animates), transparent materials (merging would change their draw
@@ -26,6 +30,25 @@ function isDynamic(object, root) {
 function attributeSignature(geometry) {
   const names = Object.keys(geometry.attributes).sort().join(",");
   return `${names}|${geometry.index ? "indexed" : "flat"}`;
+}
+
+/** Position, normal, a baked colour and always an index, so every plain piece
+ *  can be merged with every other whatever it was built from. */
+function bakeColor(geometry, color) {
+  const count = geometry.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) colors.set([color.r, color.g, color.b], i * 3);
+
+  const baked = new THREE.BufferGeometry();
+  baked.setAttribute("position", geometry.attributes.position.clone());
+  baked.setAttribute("normal", geometry.attributes.normal.clone());
+  baked.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  baked.setIndex(
+    geometry.index
+      ? Array.from(geometry.index.array)
+      : Array.from({ length: count }, (_, i) => i)
+  );
+  return baked;
 }
 
 export default function StaticBatch({ children, deps = [] }) {
@@ -51,22 +74,32 @@ export default function StaticBatch({ children, deps = [] }) {
       ) {
         return;
       }
+      const plain = Boolean(object.material.userData.plain);
       const key = [
-        object.material.uuid,
+        plain ? "plain" : object.material.uuid,
         object.castShadow,
         object.receiveShadow,
-        attributeSignature(object.geometry),
+        plain ? "" : attributeSignature(object.geometry),
       ].join("|");
-      if (!buckets.has(key)) buckets.set(key, { material: object.material, meshes: [] });
+      if (!buckets.has(key)) {
+        buckets.set(key, {
+          plain,
+          material: plain ? vertexColorMat() : object.material,
+          meshes: [],
+        });
+      }
       buckets.get(key).meshes.push(object);
     });
 
     const merged = [];
     const hidden = [];
-    for (const { material, meshes } of buckets.values()) {
+    for (const { plain, material, meshes } of buckets.values()) {
       if (meshes.length < 2) continue;
       const geometries = meshes.map((mesh) =>
-        mesh.geometry.clone().applyMatrix4(
+        (plain
+          ? bakeColor(mesh.geometry, mesh.material.color)
+          : mesh.geometry.clone()
+        ).applyMatrix4(
           new THREE.Matrix4().multiplyMatrices(toLocal, mesh.matrixWorld)
         )
       );

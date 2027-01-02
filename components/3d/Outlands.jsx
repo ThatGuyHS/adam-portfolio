@@ -4,13 +4,13 @@ import * as THREE from "three";
 import { PALETTE } from "@constants/worldData";
 import {
   OUTLANDS,
-  SHORE_Z,
   WATER_Y,
   beyondIsland,
   clamp,
   mulberry32,
-  outlandsHeight,
+  shoreDistance,
   smoothstep,
+  terrainHeight,
 } from "@lib/3d/terrain";
 import { boxGeo, coneGeo, cylGeo, gableGeo } from "@components/3d/materials";
 import { Piece } from "@components/3d/buildings";
@@ -20,6 +20,9 @@ import { Bucket, TREE_VARIANTS, buildBuckets } from "@components/3d/Scatter";
 // with farmland, forest and snow in vertex colours, plus instanced woods,
 // a few hamlets, a windmill and a ring of mountains on the horizon. All of it
 // is generated once from fixed seeds and none of it is walkable.
+
+const outlandsHeight = (x, z) =>
+  terrainHeight(x, z) - (beyondIsland(x, z) < 3 ? 1.5 : 0);
 
 const SIZE = OUTLANDS.extent * 2;
 const SEGMENTS = 116;
@@ -62,18 +65,18 @@ function useOutlandsGeometry() {
       const y = outlandsHeight(x, z);
       position.setY(i, y);
 
-      const az = Math.abs(z);
+      const az = shoreDistance(x, z);
       const outside = beyondIsland(x, z);
 
       if (y < WATER_Y + 0.45) {
         scratch.copy(silt);
-      } else if (az < SHORE_Z + 2) {
-        scratch.copy(sand).lerp(grass, clamp((az - SHORE_Z + 1) / 3, 0, 1));
+      } else if (az < 2) {
+        scratch.copy(sand).lerp(grass, clamp((az + 1) / 3, 0, 1));
       } else {
         scratch.copy(grass).lerp(grassDark, noise() * 0.5);
 
         // Patchwork farms on the low ground of the near country.
-        if (outside > 6 && outside < 200 && y < 5 && az > 11) {
+        if (outside > 6 && outside < 200 && y < 5 && az > 3) {
           const cell = cellHash(Math.floor(x / 17), Math.floor(z / 14));
           if (cell < 0.2) scratch.lerp(wheat, 0.8);
           else if (cell < 0.36) scratch.lerp(plough, 0.7);
@@ -105,7 +108,7 @@ function useForests(quality) {
       const x = (rand() * 2 - 1) * (OUTLANDS.extent - 40);
       const z = (rand() * 2 - 1) * (OUTLANDS.extent - 40);
       if (beyondIsland(x, z) < 6) continue; // the island has its own trees
-      if (Math.abs(z) < 10.5) continue; // not in the river
+      if (shoreDistance(x, z) < 3) continue; // not in the river
       const y = outlandsHeight(x, z);
       if (y < 0.1 || y > 11) continue; // no trees underwater or on the peaks
       if (forest(x, z) < 0.15) continue; // clumps, not confetti
@@ -132,7 +135,7 @@ function useHamlets() {
       const x = (rand() * 2 - 1) * 300;
       const z = (rand() * 2 - 1) * 300;
       if (beyondIsland(x, z) < 40) continue;
-      if (Math.abs(z) < 14) continue;
+      if (shoreDistance(x, z) < 6) continue;
       const y = outlandsHeight(x, z);
       if (y < 0.5 || y > 4.5) continue; // farms keep to the low ground
       if (centers.some((c) => Math.hypot(c.x - x, c.z - z) < 70)) continue;
@@ -170,7 +173,7 @@ function useMountains() {
       const radius = 320 + rand() * 80;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
-      if (Math.abs(z) < 40) continue; // the river escapes through the plains
+      if (Math.abs(z) < 40 || shoreDistance(x, z) < 20) continue; // the river escapes through the plains
       const height = 26 + rand() * 22;
       peaks.push({
         x,

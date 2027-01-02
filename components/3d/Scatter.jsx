@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { REEDS, ROCKS, TREES } from "@constants/worldData";
+import { REEDS, ROCKS, TREES } from "@lib/3d/scatter";
 import { cylGeo, boxGeo, coneGeo, mat, sphereGeo } from "@components/3d/materials";
 
 // Trees, rocks and reeds add up to well over a thousand little meshes, which is

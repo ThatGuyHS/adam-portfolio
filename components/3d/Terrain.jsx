@@ -1,14 +1,14 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { PALETTE, distanceToPath } from "@constants/worldData";
-import { SHORE_Z, WORLD, mulberry32, terrainHeight } from "@lib/3d/terrain";
+import { WORLD, mulberry32, shoreDistance, terrainHeight } from "@lib/3d/terrain";
 
 // One displaced plane carries the whole island. Grass, sand and the dirt road
 // are painted into vertex colours rather than textures — no image to download,
 // and the facets read as deliberate rather than low-res.
 
-const SEG_X = 132;
-const SEG_Z = 78;
+const SEG_X = 236;
+const SEG_Z = 164;
 
 function useTerrainGeometry() {
   return useMemo(() => {
@@ -37,19 +37,19 @@ function useTerrainGeometry() {
       const y = terrainHeight(x, z);
       position.setY(i, y);
 
-      const az = Math.abs(z);
-      if (az < SHORE_Z - 1.6) {
-        scratch.copy(silt).lerp(sand, THREE.MathUtils.clamp((az - 3) / 4, 0, 1));
-      } else if (az < SHORE_Z + 1.4) {
+      const shore = shoreDistance(x, z);
+      if (shore < -1.6) {
+        scratch.copy(silt).lerp(sand, THREE.MathUtils.clamp((shore + 5.5) / 4, 0, 1));
+      } else if (shore < 1.4) {
         scratch
           .copy(sand)
-          .lerp(grass, THREE.MathUtils.clamp((az - SHORE_Z + 1.4) / 2.8, 0, 1));
+          .lerp(grass, THREE.MathUtils.clamp((shore + 1.4) / 2.8, 0, 1));
       } else {
         scratch.copy(grass).lerp(grassDark, noise() * 0.55);
       }
 
       const road = distanceToPath(x, z);
-      if (road < 3.4 && az > SHORE_Z - 1) {
+      if (road < 3.4 && shore > -1) {
         scratch.lerp(dirt, THREE.MathUtils.clamp(1 - (road - 1.6) / 1.8, 0, 1));
       }
 
