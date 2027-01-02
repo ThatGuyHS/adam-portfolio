@@ -118,6 +118,7 @@ export default function Plane() {
     bank: 0,
     tilt: 0,
     dwell: 0,
+    down: false, // wheels on the ground during a landing
   });
 
   useFrame((state, delta) => {
@@ -157,17 +158,22 @@ export default function Plane() {
         }
         if (flight.landRequested) {
           flight.landRequested = false;
-          if (canLand(p.x, p.z)) flight.phase = "landing";
+          if (canLand(p.x, p.z)) {
+            flight.phase = "landing";
+            p.down = false;
+          }
         }
         break;
       }
       case "landing": {
         const ground = groundY(p.x, p.z);
         p.vy = 0;
-        p.speed = damp(p.speed, 5, 1.6, dt);
-        p.y = damp(p.y, ground, 2.4, dt);
-        if (p.y - ground < 0.15) {
-          p.y = ground;
+        // The glide trails behind ground that falls away, so on a downhill it
+        // would never quite touch; once the wheels are close they stay down.
+        p.down ||= p.y - ground < 0.5;
+        if (!p.down) p.speed = damp(p.speed, 5, 1.6, dt);
+        p.y = damp(p.y, ground, p.down ? 16 : 2.4, dt);
+        if (p.down) {
           p.speed = damp(p.speed, 0, 4, dt);
           if (p.speed < 0.7) {
             p.speed = 0;

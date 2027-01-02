@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { boxGeo, coneGeo, cylGeo, sphereGeo } from "@components/3d/materials";
 import { Piece } from "@components/3d/buildings";
-import { resolveMove } from "@lib/3d/collisions";
+import { clearView, resolveMove } from "@lib/3d/collisions";
 import { consumeLook, consumeWheel, movementIntent } from "@lib/3d/input";
 import { camState, flight, player } from "@lib/3d/playerState";
 import { useVillage } from "@lib/3d/store";
@@ -12,6 +12,8 @@ import { BRIDGE, clamp, damp, groundY } from "@lib/3d/terrain";
 const WALK_SPEED = 5.4;
 const RUN_SPEED = 9.2;
 const CAMERA_TARGET_HEIGHT = 1.45;
+const CAMERA_CLOSEST = 2.4; // how near a wall may push the camera
+const CAMERA_JUMP = 45; // further than this is travel by map: cut, don't glide
 
 export default function Player() {
   const root = useRef();
@@ -20,6 +22,7 @@ export default function Player() {
   const { camera } = useThree();
   const smoothed = useRef(new THREE.Vector3());
   const initialised = useRef(false);
+  const reach = useRef(1);
   const wasFlying = useRef(false);
   const wasOnBridge = useRef(false);
 
@@ -108,13 +111,29 @@ export default function Player() {
     });
 
     // --- camera follow ------------------------------------------------
-    const horizontal = Math.cos(camState.pitch) * camState.distance;
+    // With a house behind you the camera comes in close and looks over your
+    // head, instead of ending up in somebody's kitchen.
+    const wanted = Math.cos(camState.pitch) * camState.distance;
+    const room = clearView(
+      player.position.x,
+      player.position.z,
+      player.position.x + Math.sin(camState.yaw) * wanted,
+      player.position.z + Math.cos(camState.yaw) * wanted
+    );
+    reach.current = damp(reach.current, room, room < reach.current ? 9 : 3, dt);
+    const horizontal = Math.max(Math.min(wanted, CAMERA_CLOSEST), wanted * reach.current);
     const desiredX = player.position.x + Math.sin(camState.yaw) * horizontal;
     const desiredZ = player.position.z + Math.cos(camState.yaw) * horizontal;
     const desiredY =
-      player.position.y + Math.sin(camState.pitch) * camState.distance + 0.8;
+      player.position.y +
+      Math.sin(camState.pitch) * camState.distance +
+      0.8 +
+      (wanted - horizontal) * 0.25;
 
-    if (!initialised.current) {
+    const travelled =
+      Math.hypot(desiredX - smoothed.current.x, desiredZ - smoothed.current.z) >
+      CAMERA_JUMP;
+    if (!initialised.current || travelled) {
       smoothed.current.set(desiredX, desiredY, desiredZ);
       initialised.current = true;
     } else {

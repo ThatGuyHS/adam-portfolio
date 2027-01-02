@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NPC_COUNT } from "@constants/dialogues";
+import { PLACES } from "@constants/places";
 import { TOUR_STOPS } from "@constants/worldData";
 import { useVillage, visitedCount } from "@lib/3d/store";
 
@@ -27,6 +28,8 @@ export default function HUD({ onExit, touch }) {
   const flying = useVillage((state) => state.flying);
   const visited = useVillage((state) => state.visited);
   const muted = useVillage((state) => state.muted);
+  const found = useVillage((state) => state.found);
+  const lastFound = useVillage((state) => state.lastFound);
   const celebrated = useVillage((state) => state.celebrated);
   const tourStop = useVillage((state) => state.tourStop);
   const openPanel = useVillage((state) => state.openPanel);
@@ -34,7 +37,15 @@ export default function HUD({ onExit, touch }) {
   const endTour = useVillage((state) => state.endTour);
 
   const [showCelebration, setShowCelebration] = useState(false);
+  const [announced, setAnnounced] = useState(null);
   const heard = visitedCount(visited);
+
+  useEffect(() => {
+    if (!lastFound) return undefined;
+    setAnnounced(lastFound);
+    const timer = setTimeout(() => setAnnounced(null), 5000);
+    return () => clearTimeout(timer);
+  }, [lastFound]);
 
   useEffect(() => {
     if (!celebrated) return undefined;
@@ -66,9 +77,17 @@ export default function HUD({ onExit, touch }) {
               />
             ))}
           </div>
+          <p className="mt-2 text-[11px] text-amber-200/60">
+            Places found {visitedCount(found)}/{PLACES.length}
+          </p>
         </div>
 
         <div className="pointer-events-auto flex gap-2">
+          <IconButton label="Map (M)" onClick={() => openPanel("map")}>
+            <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2.5 5l5-2 5 2 5-2v12l-5 2-5-2-5 2zM7.5 3v12M12.5 5v12" />
+            </svg>
+          </IconButton>
           <IconButton label="How to play" onClick={() => openPanel("help")}>
             ?
           </IconButton>
@@ -97,6 +116,19 @@ export default function HUD({ onExit, touch }) {
             >
               End tour
             </button>
+          </div>
+        </div>
+      )}
+
+      {announced && !tour && !overlay && (
+        <div
+          data-ui
+          role="status"
+          className="village-found pointer-events-none absolute inset-x-0 top-28 z-20 flex justify-center px-4 sm:top-24"
+        >
+          <div className="rounded-2xl border border-amber-200/30 bg-[#1c1712]/80 px-6 py-3 text-center text-amber-50 backdrop-blur">
+            <p className="text-xs text-amber-200/70">You found</p>
+            <p className="font-serif text-xl text-amber-100">{announced.name}</p>
           </div>
         </div>
       )}

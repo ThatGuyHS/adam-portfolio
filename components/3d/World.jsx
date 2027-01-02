@@ -1,30 +1,26 @@
 import { Suspense, memo, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PerformanceMonitor, Sky } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
+import "@lib/3d/atmosphere"; // first: it rewrites the fog the materials compile with
 import Village from "@components/3d/Village";
 import Player from "@components/3d/Player";
 import DevHook from "@components/3d/DevHook";
-import { flight } from "@lib/3d/playerState";
-import { FOG, SUN } from "@lib/3d/light";
-import { damp } from "@lib/3d/terrain";
+import SkyDome from "@components/3d/SkyDome";
+import Sunlight from "@components/3d/Sunlight";
+import Clouds from "@components/3d/Clouds";
+import Birds from "@components/3d/Birds";
+import Air from "@components/3d/Air";
+import { FOG, hazeRange } from "@lib/3d/light";
 
-// Late afternoon, sun low in the west — the whole village is lit by one warm
-// directional light plus a sky-coloured hemisphere fill.
+// Golden hour, sun low in the west: one warm directional light, and a blue sky
+// fill so the shadows come out cool instead of black.
 
-// On the ground the haze keeps the village cosy; from the plane it would hide
-// everything worth flying to, so the fog breathes out on takeoff and back in
-// on landing. The river's shader reads these values off the scene every frame.
-const FLIGHT_FOG = { near: 130, far: 430 };
-
-function FlightFog() {
-  useFrame((state, delta) => {
-    const fog = state.scene.fog;
-    if (!fog) return;
-    const dt = Math.min(delta, 0.05);
-    const target = flight.active ? FLIGHT_FOG : FOG;
-    fog.near = damp(fog.near, target.near, 0.9, dt);
-    fog.far = damp(fog.far, target.far, 0.9, dt);
+// On the ground the haze keeps the village cosy; from a hill or the plane it
+// would hide everything worth looking at, so it opens up with height.
+function Haze() {
+  useFrame(({ scene, camera }) => {
+    if (scene.fog) hazeRange(camera.position.y, scene.fog);
   });
   return null;
 }
@@ -72,11 +68,9 @@ function World({ quality, onReady }) {
   const [degraded, setDegraded] = useState(false);
   const [warm, setWarm] = useState(false);
   const markWarm = useCallback(() => setWarm(true), []);
+  const degrade = useCallback(() => setDegraded(true), []);
   const shadows = quality === "high" && !degraded;
-
-  useEffect(() => {
-    if (quality === "low") setDegraded(true);
-  }, [quality]);
+  const detail = degraded ? "low" : quality;
 
   // Backstop for ShaderPrewarm: it lives inside the Suspense boundary, so if
   // the village were to suspend for long it would never mount.
@@ -89,51 +83,31 @@ function World({ quality, onReady }) {
     <Canvas
       frameloop={warm ? "always" : "never"}
       shadows={shadows}
-      dpr={[1, quality === "low" || degraded ? 1 : 1.75]}
+      // A phone's screen is too sharp for one pixel per point to look right, so
+      // it only drops that far once the frame rate asks for it.
+      dpr={[1, degraded ? 1 : quality === "low" ? 1.5 : 1.75]}
       camera={{ fov: 52, near: 0.4, far: 1300, position: [-52, 8, -8] }}
       gl={{
         antialias: quality === "high",
         powerPreference: "high-performance",
-        // Neutral keeps the palette close to the hex values it was picked in;
-        // the default filmic curve turned every green nearly black.
-        toneMapping: THREE.NeutralToneMapping,
+        // Our own curve (lib/3d/atmosphere.js): hex colours come out as written.
+        toneMapping: THREE.CustomToneMapping,
       }}
     >
-      <PerformanceMonitor onDecline={() => setDegraded(true)} />
+      <PerformanceMonitor onDecline={degrade} />
 
       <fog attach="fog" args={[FOG.color, FOG.near, FOG.far]} />
-      <FlightFog />
-      <Sky
-        distance={4000}
-        sunPosition={SUN}
-        turbidity={7}
-        rayleigh={2.6}
-        mieCoefficient={0.012}
-        mieDirectionalG={0.85}
-      />
-
-      <hemisphereLight args={["#ffd9a8", "#6a7a48", 0.85]} />
-      <ambientLight intensity={0.3} />
-      <directionalLight
-        position={SUN}
-        intensity={1.45}
-        color="#ffdcae"
-        castShadow={shadows}
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0006}
-        shadow-normalBias={0.03}
-        shadow-camera-near={20}
-        shadow-camera-far={260}
-        shadow-camera-left={-62}
-        shadow-camera-right={62}
-        shadow-camera-top={62}
-        shadow-camera-bottom={-62}
-      />
+      <Haze />
+      <SkyDome />
+      <Sunlight shadows={shadows} />
 
       <Suspense fallback={null}>
-        <Village quality={degraded ? "low" : quality} />
+        <Village quality={detail} />
         <Player />
-        {process.env.NODE_ENV !== "production" && <DevHook />}
+        <Clouds quality={detail} />
+        <Birds />
+        <Air quality={detail} />
+        {process.env.NODE_ENV !== "production" && <DevHook onDegrade={degrade} />}
         <ShaderPrewarm onDone={markWarm} />
       </Suspense>
 

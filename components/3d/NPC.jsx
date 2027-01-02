@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import { boxGeo, coneGeo, cylGeo, sphereGeo } from "@components/3d/materials";
 import { Piece } from "@components/3d/buildings";
+import Tag from "@components/3d/Tag";
 import { damp, terrainHeight } from "@lib/3d/terrain";
 import { player } from "@lib/3d/playerState";
 
@@ -78,19 +78,11 @@ export default function NPC({ npc, visited }) {
         ))}
       </group>
 
-      <Html
-        position={[0, 2.5, 0]}
-        center
-        distanceFactor={16}
-        zIndexRange={[20, 0]}
-        style={{ pointerEvents: "none", userSelect: "none" }}
-      >
-        <div className="village-tag">
-          <span className="village-tag__name">{npc.name}</span>
-          <span className="village-tag__title">{npc.title}</span>
-          {visited && <span className="village-tag__done">✓</span>}
-        </div>
-      </Html>
+      <Tag at={npc.position} position={[0, 2.5, 0]}>
+        <span className="village-tag__name">{npc.name}</span>
+        <span className="village-tag__title">{npc.title}</span>
+        {visited && <span className="village-tag__done">✓</span>}
+      </Tag>
     </group>
   );
 }

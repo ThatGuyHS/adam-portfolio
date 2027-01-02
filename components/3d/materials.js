@@ -60,6 +60,16 @@ export function mat(color, options = {}) {
   return material;
 }
 
+/** Any other material that should be built once and live as long as the scene. */
+export function sharedMaterial(key, build) {
+  let material = materialCache.get(key);
+  if (!material) {
+    material = build();
+    materialCache.set(key, material);
+  }
+  return material;
+}
+
 let bakedMaterial = null;
 
 /** The one material behind every batch of plain pieces; see StaticBatch. */
@@ -77,6 +87,11 @@ function cachedGeometry(key, build) {
     geometryCache.set(key, geometry);
   }
   return geometry;
+}
+
+/** Any other shape that should be built once and live as long as the scene. */
+export function sharedGeometry(key, build) {
+  return cachedGeometry(key, build);
 }
 
 export function boxGeo(w, h, d) {

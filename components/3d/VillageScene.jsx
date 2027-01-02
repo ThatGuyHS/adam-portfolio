@@ -72,7 +72,7 @@ export default function VillageScene({ onExit, onWebGLError }) {
       reducedMotion:
         typeof window !== "undefined" &&
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-      tipIndex: Math.floor(Math.random() * 4),
+      tipIndex: Math.floor(Math.random() * 5),
     };
   }, []);
 
@@ -120,7 +120,7 @@ export default function VillageScene({ onExit, onWebGLError }) {
             flight.active = true;
             store.setFlying(true);
           }
-        } else store.openPanel(target.kind);
+        } else store.openPanel(target.kind, target.id);
       }),
     []
   );
@@ -142,7 +142,16 @@ export default function VillageScene({ onExit, onWebGLError }) {
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === "Escape" && !useVillage.getState().overlay) onExit();
+      const store = useVillage.getState();
+      if (event.key === "Escape" && !store.overlay) onExit();
+      const plainM =
+        event.key.toLowerCase() === "m" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey;
+      if (!plainM) return;
+      if (!store.overlay) store.openPanel("map");
+      else if (store.overlay.type === "map") store.closeOverlay();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

@@ -7,7 +7,7 @@ import { useVillage } from "@lib/3d/store";
 // for scripted screenshots. Setting `view` pins the camera, so the same spot
 // can be compared before and after a change; `null` gives it back to the
 // player. Mounted after Player, so this frame callback has the last word.
-export default function DevHook() {
+export default function DevHook({ onDegrade }) {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -23,12 +23,13 @@ export default function DevHook() {
       teleport,
       store: useVillage,
       view: null,
+      degrade: onDegrade,
       frames: 0,
     };
     return () => {
       delete window.__village;
     };
-  }, [gl, scene, camera]);
+  }, [gl, scene, camera, onDegrade]);
 
   useFrame(() => {
     const hook = window.__village;

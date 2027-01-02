@@ -2,6 +2,7 @@ const TIPS = [
   "The river runs with the timeline — upstream is 2017, downstream is today.",
   "Five villagers each tell one chapter. Talk to all of them to hear the whole story.",
   "Walk with W A S D, drag to look around, press E to talk.",
+  "Press M for the map. It takes you straight to any place on it.",
   "The signpost by the campfire will show you around if you'd rather be led.",
 ];
 

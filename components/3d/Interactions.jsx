@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { PLACES } from "@constants/places";
 import { INTERACTABLES } from "@constants/worldData";
 import { useVillage } from "@lib/3d/store";
 import { flight, player } from "@lib/3d/playerState";
@@ -10,6 +11,9 @@ import { mat } from "@components/3d/materials";
 // Works out what the player could interact with. Runs on a timer rather than
 // every frame — nobody can walk into range and out again in a tenth of a second.
 const SAMPLE_INTERVAL = 0.1;
+
+// How close counts as having found a place: a little before its prompt shows.
+const FOUND_RANGE = 9;
 
 export function ProximitySensor() {
   const elapsed = useRef(0);
@@ -37,7 +41,15 @@ export function ProximitySensor() {
         bestDistance = distance;
       }
     }
-    useVillage.getState().setNearest(best);
+    const store = useVillage.getState();
+    store.setNearest(best);
+
+    for (const place of PLACES) {
+      if (store.found[place.id]) continue;
+      const dx = player.position.x - place.position[0];
+      const dz = player.position.z - place.position[1];
+      if (Math.hypot(dx, dz) < FOUND_RANGE) store.markFound(place);
+    }
   });
 
   return null;

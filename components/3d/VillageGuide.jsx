@@ -3,6 +3,7 @@ import { ServiceIcon } from "@components/Icons";
 import userData from "@constants/data";
 import services from "@constants/services";
 import { BRIDGE_STORY, DIALOGUES } from "@constants/dialogues";
+import { PLACES } from "@constants/places";
 import { NPCS, STALLS } from "@constants/worldData";
 
 // The village in plain text. This is what the server renders, what search
@@ -209,7 +210,18 @@ export default function VillageGuide({ onEnter, canEnter, reason }) {
         </p>
       </Section>
 
-      <Section id="post" title="Send word" sunk>
+      <Section id="valley" title="Around the valley" sunk>
+        <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+          {PLACES.map((place) => (
+            <li key={place.id}>
+              <h3 className="font-semibold text-ink">{place.name}</h3>
+              <p className="mt-1.5 max-w-prose leading-relaxed">{place.text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="post" title="Send word">
         <p className="max-w-prose text-lead">
           {userData.name} is in {userData.address}. Reach him at{" "}
           <a className="link" href={`mailto:${userData.email}`}>

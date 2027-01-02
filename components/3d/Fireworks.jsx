@@ -1,15 +1,61 @@
 import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { displayColor } from "@lib/3d/atmosphere";
+import { sharedUniforms } from "@lib/3d/water";
+import { sharedMaterial } from "@components/3d/materials";
 
 // Fired once, when the last villager has been spoken to. A fixed pool of points
 // recycled between bursts — no allocation while it runs.
+//
+// The sky behind them is bright, so the sparks are solid, saturated colours.
+// Anything additive would only burn out to white up there.
 
 const POOL = 260;
 const BURST = 65;
 const GRAVITY = 5.5;
 const SHOW_LENGTH = 14; // seconds of new bursts before the show winds down
-const COLORS = ["#ffd27a", "#ff8f6b", "#8fd4ec", "#e2a3ff", "#b9f2a1"];
+const COLORS = ["#f5a623", "#e4483a", "#2b7fc4", "#a24fd0", "#2f9e63"];
+
+const vertexShader = /* glsl */ `
+  uniform float uPixels;
+  attribute vec3 aColor;
+  attribute float aLife;
+  varying vec3 vColor;
+  varying float vLife;
+  void main() {
+    vColor = aColor;
+    vLife = clamp(aLife, 0.0, 1.0);
+    vec4 view = viewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * view;
+    gl_PointSize = uPixels * (0.3 + 0.5 * vLife) / -view.z;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  varying vec3 vColor;
+  varying float vLife;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    if (d > 1.0) discard;
+    vec3 color = mix(vColor * 1.25 + 0.1, vColor, smoothstep(0.1, 0.7, d));
+    gl_FragColor = vec4(color, smoothstep(0.0, 0.35, vLife) * (1.0 - smoothstep(0.55, 1.0, d)));
+  }
+`;
+
+const sparkMaterial = () =>
+  sharedMaterial(
+    "sparks",
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { ...sharedUniforms },
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+      })
+  );
+
 const ORIGINS = [
   [22, 14, 2],
   [30, 16, -3],
@@ -23,18 +69,22 @@ export default function Fireworks({ active }) {
   const elapsed = useRef(0);
   const [done, setDone] = useState(false);
 
+  const palette = useMemo(() => COLORS.map(displayColor), []);
+
   const state = useMemo(() => {
     const positions = new Float32Array(POOL * 3).fill(-999);
     const colors = new Float32Array(POOL * 3);
+    const life = new Float32Array(POOL);
     return {
       positions,
       colors,
       velocities: new Float32Array(POOL * 3),
-      life: new Float32Array(POOL),
+      life,
       geometry: (() => {
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute("aLife", new THREE.BufferAttribute(life, 1));
         return geometry;
       })(),
     };
@@ -42,7 +92,7 @@ export default function Fireworks({ active }) {
 
   const launch = () => {
     const origin = ORIGINS[Math.floor(Math.random() * ORIGINS.length)];
-    const color = new THREE.Color(COLORS[Math.floor(Math.random() * COLORS.length)]);
+    const color = palette[Math.floor(Math.random() * palette.length)];
     for (let i = 0; i < BURST; i++) {
       const index = nextSlot.current;
       nextSlot.current = (nextSlot.current + 1) % POOL;
@@ -62,7 +112,7 @@ export default function Fireworks({ active }) {
       state.colors[index * 3 + 1] = color.g;
       state.colors[index * 3 + 2] = color.b;
     }
-    state.geometry.attributes.color.needsUpdate = true;
+    state.geometry.attributes.aColor.needsUpdate = true;
   };
 
   useFrame((_, delta) => {
@@ -87,7 +137,10 @@ export default function Fireworks({ active }) {
       state.positions[i * 3 + 2] += state.velocities[i * 3 + 2] * dt;
       if (state.life[i] <= 0) state.positions[i * 3 + 1] = -999;
     }
-    if (anyAlive) state.geometry.attributes.position.needsUpdate = true;
+    if (anyAlive) {
+      state.geometry.attributes.position.needsUpdate = true;
+      state.geometry.attributes.aLife.needsUpdate = true;
+    }
     // Show's over and the last spark is out: stop simulating and drawing.
     else if (elapsed.current >= SHOW_LENGTH) setDone(true);
   });
@@ -95,16 +148,13 @@ export default function Fireworks({ active }) {
   if (!active || done) return null;
 
   return (
-    <points ref={points} geometry={state.geometry} frustumCulled={false}>
-      <pointsMaterial
-        size={0.42}
-        vertexColors
-        transparent
-        opacity={0.95}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        sizeAttenuation
-      />
-    </points>
+    <points
+      ref={points}
+      geometry={state.geometry}
+      material={sparkMaterial()}
+      dispose={null}
+      frustumCulled={false}
+      renderOrder={5}
+    />
   );
 }

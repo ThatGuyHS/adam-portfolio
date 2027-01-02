@@ -2,10 +2,12 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import userData from "@constants/data";
 import services from "@constants/services";
+import { PLACES } from "@constants/places";
 import { STALLS } from "@constants/worldData";
 import { BRIDGE_STORY } from "@constants/dialogues";
 import { useVillage } from "@lib/3d/store";
 import DialogueBox from "@components/3d/ui/DialogueBox";
+import VillageMap from "@components/3d/ui/VillageMap";
 import { ServiceIcon } from "@components/Icons";
 
 const FOCUSABLE =
@@ -265,6 +267,7 @@ function HelpPanel({ onClose, onExit }) {
     ["Look", "Drag anywhere in the world"],
     ["Zoom", "Scroll wheel"],
     ["Run", "Hold Shift"],
+    ["Map", "M, or the map button"],
     ["Interact", "E, Enter or Space when a prompt appears"],
     ["Fly", "Board the mail plane on the strip east of the bridge"],
     ["Close a panel", "Esc"],
@@ -274,7 +277,8 @@ function HelpPanel({ onClose, onExit }) {
     <Panel kicker="Signpost" title="Finding your way" onClose={onClose}>
       <p className="mb-5 text-[15px] leading-relaxed text-amber-50/80">
         Five villagers each tell one chapter of Adam's career. The river runs
-        with the timeline: upstream is 2017, downstream is today.
+        with the timeline: upstream is 2017, downstream is today. Trails lead
+        out to {PLACES.length} places around the valley.
       </p>
       <dl className="mb-6 grid gap-2 sm:grid-cols-2">
         {controls.map(([label, value]) => (
@@ -305,6 +309,78 @@ function HelpPanel({ onClose, onExit }) {
           Prefer to read? Leave the village
         </button>
       </div>
+    </Panel>
+  );
+}
+
+function MapPanel({ onClose }) {
+  const found = useVillage((state) => state.found);
+  const flying = useVillage((state) => state.flying);
+  return (
+    <Panel
+      kicker={`${Object.keys(found).length} of ${PLACES.length} places found`}
+      title="Map of the valley"
+      onClose={onClose}
+      footer={
+        flying
+          ? "Land the plane before you travel by map."
+          : "Pick a place to go straight there."
+      }
+    >
+      <VillageMap onTravelled={onClose} />
+    </Panel>
+  );
+}
+
+function PlacePanel({ placeId, onClose }) {
+  const openPanel = useVillage((state) => state.openPanel);
+  const place = PLACES.find((item) => item.id === placeId);
+  if (!place) return null;
+  return (
+    <Panel kicker="Out in the valley" title={place.name} onClose={onClose}>
+      <p className="text-[15px] leading-relaxed text-amber-50/85">{place.text}</p>
+      <button
+        type="button"
+        onClick={() => openPanel("map")}
+        className="mt-5 rounded-xl border border-amber-200/40 bg-amber-200/15 px-4 py-2.5 text-sm transition hover:bg-amber-200/25"
+      >
+        Open the map
+      </button>
+    </Panel>
+  );
+}
+
+/** The standing stones: every role in constants/data.js, oldest first. */
+function TimelinePanel({ placeId, onClose }) {
+  const place = PLACES.find((item) => item.id === placeId);
+  return (
+    <Panel
+      kicker="Carved in stone"
+      title={place?.name ?? "The Standing Stones"}
+      onClose={onClose}
+      footer={
+        <Link href="/experience" className="underline underline-offset-4 hover:text-amber-100">
+          See the career chart on the classic site →
+        </Link>
+      }
+    >
+      {place && (
+        <p className="mb-5 text-[15px] leading-relaxed text-amber-50/80">{place.text}</p>
+      )}
+      <ol className="space-y-3">
+        {[...userData.experience].reverse().map((role) => (
+          <li
+            key={`${role.title}-${role.company}`}
+            className="rounded-xl border border-amber-200/15 bg-amber-100/5 p-4"
+          >
+            <p className="text-xs text-amber-200/70">{role.year}</p>
+            <h3 className="mt-0.5 font-medium text-amber-50">
+              {role.title}, {role.company}
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-amber-50/75">{role.desc}</p>
+          </li>
+        ))}
+      </ol>
     </Panel>
   );
 }
@@ -340,6 +416,12 @@ export default function OverlayRouter({ overlay, onExit, reducedMotion }) {
       return <ContactPanel onClose={closeOverlay} />;
     case "help":
       return <HelpPanel onClose={closeOverlay} onExit={onExit} />;
+    case "map":
+      return <MapPanel onClose={closeOverlay} />;
+    case "place":
+      return <PlacePanel placeId={overlay.id} onClose={closeOverlay} />;
+    case "timeline":
+      return <TimelinePanel placeId={overlay.id} onClose={closeOverlay} />;
     case "story":
       return <StoryPanel onClose={closeOverlay} />;
     default:

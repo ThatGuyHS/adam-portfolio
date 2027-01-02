@@ -9,9 +9,9 @@ import userData from "@constants/data";
 import { PLACES, PLACE_COLLIDERS, TRAILS } from "@constants/places";
 
 export const PALETTE = {
-  grass: "#7ea452",
-  grassDark: "#628a41",
-  sand: "#d8c48d",
+  grass: "#8cb256",
+  grassDark: "#6a9a4a",
+  sand: "#e3cf9a",
   dirt: "#c0a06a",
   stone: "#9d9e94",
   stoneDark: "#7c7d74",
@@ -165,17 +165,40 @@ export const LANDMARKS = [
   { id: "tent", kind: "tent", position: [-37, -19.5], rotation: 0.15, radius: 3.6 },
   { id: "tavern", kind: "tavern", position: [-23, -20.5], rotation: -0.1, radius: 4.2 },
   { id: "lighthouse", kind: "lighthouse", position: [-8, -10.4], rotation: 0, radius: 2.4 },
-  { id: "workshop", kind: "workshop", position: [10, -20.5], rotation: 0.08, radius: 4.4 },
+  { id: "workshop", kind: "workshop", position: [10, -24.2], rotation: 0.08, radius: 4.4 },
   { id: "well", kind: "well", position: [-30, -17], rotation: 0, radius: 1.2 },
-  { id: "cottage-a", kind: "cottage", position: [-14, -22], rotation: 0.5, radius: 3, roof: PALETTE.roofBlue },
-  { id: "cottage-b", kind: "cottage", position: [1, -22.5], rotation: -0.3, radius: 3, roof: PALETTE.roofGreen },
-  { id: "cottage-c", kind: "cottage", position: [19, -21], rotation: 0.25, radius: 3, roof: PALETTE.roofRed },
+  { id: "cottage-a", kind: "cottage", position: [-14, -22], rotation: 0.5, radius: 3, wall: "#f6f0e2", roof: "#5f6067", front: "#4a6f96", shutters: "#4a6f96", smoke: true, extra: "bench" },
+  { id: "cottage-b", kind: "cottage", position: [1, -22.5], rotation: -0.3, radius: 3, grass: true, smoke: false, extra: "barrel" },
+  { id: "cottage-c", kind: "cottage", position: [19, -21], rotation: 0.25, radius: 3, wall: "#9db7a4", front: "#c04a38", smoke: true, extra: "bench" },
   { id: "fountain", kind: "fountain", position: [30.5, 16], rotation: 0, radius: 2.6 },
   { id: "noticeboard", kind: "noticeboard", position: [34.5, 12.5], rotation: -0.9, radius: 1.1 },
   { id: "mailbox", kind: "mailbox", position: [33, 19.5], rotation: 0.6, radius: 0.7 },
-  { id: "cottage-d", kind: "cottage", position: [23, 19], rotation: 1.1, radius: 3, roof: PALETTE.roofBlue },
-  { id: "cottage-e", kind: "cottage", position: [38, 17.5], rotation: -1.4, radius: 3, roof: PALETTE.roofGreen },
+  { id: "cottage-d", kind: "cottage", position: [23, 19], rotation: 1.1, radius: 3, wall: "#8fa9ba", roof: "#5f6067", front: "#e9b95c", smoke: true, extra: "barrel" },
+  { id: "cottage-e", kind: "cottage", position: [38, 17.5], rotation: -1.4, radius: 3, front: "#47787a", shutters: "#f6f0e2", smoke: true, extra: "wood" },
 ];
+
+/** Lamps, benches and other furniture along the road and round the square. */
+export const STREET = {
+  marketLamps: [-3.9, 1.75, 7.25, 12.75, 18.25, 23.7].map((x) => ({ x, z: -9.3, yaw: Math.PI, r: 0.2 })),
+  lamps: [
+    { x: -40.6, z: -10.4, yaw: Math.PI, r: 0.2 },
+    { x: -29.2, z: -10.2, yaw: Math.PI, r: 0.2 },
+    { x: -17.6, z: -10, yaw: Math.PI, r: 0.2 },
+    { x: 29.4, z: 10.4, yaw: 0.3, r: 0.2 },
+    { x: 36.9, z: 21.6, yaw: -2.4, r: 0.2 },
+  ],
+  benches: [
+    { x: 27.5, z: 18.7, yaw: 2.3, w: 1.8, d: 0.7, r: 0.8 },
+    { x: 31.2, z: 20.2, yaw: 3, w: 1.8, d: 0.7, r: 0.8 },
+    { x: 5.4, z: -15.2, yaw: 0.2, w: 1.8, d: 0.7, r: 0.8 },
+  ],
+  planters: [
+    { x: 26.9, z: 16.2, r: 0.55 },
+    { x: 33.9, z: 14.4, r: 0.55 },
+    { x: -19.6, z: -15.3, r: 0.55 },
+  ],
+  innTable: { x: -27, z: -14.9, yaw: -0.1, r: 1.25 },
+};
 
 /** Things you can walk up to and press E on. */
 export const INTERACTABLES = [
@@ -279,6 +302,9 @@ export const COLLIDERS = [
   // never really walked into.
   { x: AIRSTRIP.x, z: AIRSTRIP.z, r: 1.7 },
   { x: AIRSTRIP.x + 3.5, z: AIRSTRIP.z - 2.5, r: 1 },
+  ...Object.values(STREET)
+    .flat()
+    .map(({ x, z, r }) => ({ x, z, r })),
   ...PLACE_COLLIDERS,
 ];
 

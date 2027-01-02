@@ -262,7 +262,22 @@ a {
   animation: village-loading-slide 1.4s ease-in-out infinite;
 }
 
+/* A found place is announced and fades out again on its own. */
+@keyframes village-found {
+  0% { opacity: 0; transform: translateY(-6px); }
+  8%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+.village-found {
+  animation: village-found 5s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .village-found {
+    animation: none;
+  }
+
   .village-loading-bar {
     animation: none;
     width: 100%;

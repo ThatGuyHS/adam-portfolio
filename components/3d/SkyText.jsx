@@ -1,111 +1,76 @@
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Billboard, Text } from "@react-three/drei";
+import { Text } from "@react-three/drei";
 import userData from "@constants/data";
 import { damp } from "@lib/3d/terrain";
-import { sphereGeo } from "@components/3d/materials";
-import { Piece } from "@components/3d/buildings";
+import { cloudMaterial, cloudShape } from "@components/3d/Clouds";
 import { flight } from "@lib/3d/playerState";
 
 // Skywriting: the CV, told to whoever takes the mail plane up. Each banner is
-// a line of giant text riding a bank of clouds. They only exist while someone
-// is airborne — from the ground the sky stays empty and the village stays cosy.
+// a line of giant text on a bank of cloud. They only exist while someone is
+// airborne; from the ground the sky belongs to the birds.
 
 // Tenor Sans parses in the browser but troika's font engine maps every glyph
 // to .notdef — the sky filled with tofu boxes. Poppins is known-good.
 const FONT = "/fonts/Poppins-Bold.ttf";
 
+// Over the place they belong to, between the hilltops and the plane's ceiling,
+// and far enough apart that one leads on to the next.
 const BANNERS = [
   {
     text: "ADAM PELEBACK",
     sub: userData.designation,
-    position: [12, 30, 4],
+    position: [-64, 27, -10],
   },
   {
     text: "BUILDING FOR THE WEB SINCE 2017",
     sub: "upstream is where it started",
-    position: [-85, 26, -35],
+    position: [-130, 47, -40],
   },
   {
     text: `${userData.projects.length} PROJECTS SHIPPED`,
     sub: "browse them at the market stalls below",
-    position: [90, 26, -30],
+    position: [30, 46, -44],
   },
   {
     text: "TYPESCRIPT · REACT · NEXT.JS",
     sub: "the daily toolkit",
-    position: [-70, 25, 60],
+    position: [-52, 42, -112],
   },
   {
     text: `BASED IN ${userData.address.toUpperCase()}`,
     sub: "by rather colder water than this",
-    position: [75, 25, 65],
+    position: [146, 34, 42],
   },
   {
     text: "SAY HEJ",
     sub: userData.email,
-    position: [0, 28, 110],
+    position: [44, 38, 104],
   },
   {
     text: "ESPORTS · QA · FRONTEND",
     sub: "the road so far, in order",
-    position: [0, 27, -110],
+    position: [-104, 42, 62],
   },
 ];
 
-// Smooth-shaded and self-lit, or the Lambert sun turns the puffs into
-// boulders — that beige-rock look is exactly what this avoids.
-const CLOUD = {
-  opacity: 0.92,
-  transparent: true,
-  flatShading: false,
-  emissive: "#f7ead2",
-  emissiveIntensity: 0.6,
-};
-
-function CloudBank({ width }) {
-  const rand = (i, k) =>
-    Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
-  const puffs = Math.max(4, Math.round(width / 7));
-  return (
-    <group position={[0, -0.4, -2.2]}>
-      {Array.from({ length: puffs }, (_, i) => {
-        const t = puffs === 1 ? 0.5 : i / (puffs - 1);
-        const radius = 2.6 + rand(i, 1) * 2.2;
-        return (
-          <Piece
-            key={i}
-            geometry={sphereGeo(1, 10)}
-            color="#fbf7ee"
-            options={CLOUD}
-            scale={[radius, radius * 0.62, radius * 0.8]}
-            position={[
-              (t - 0.5) * width,
-              (rand(i, 2) - 0.5) * 1.6,
-              -rand(i, 3) * 1.5,
-            ]}
-            castShadow={false}
-            receiveShadow={false}
-          />
-        );
-      })}
-    </group>
-  );
-}
-
 function Banner({ banner, index, register }) {
   // Rough width of the cloud bank from the headline length.
-  const width = Math.max(14, banner.text.length * 2.1);
+  const width = Math.max(24, banner.text.length * 2.9);
+  const cloud = useMemo(
+    () => cloudShape(300 + index, Math.max(5, Math.round(width / 9))),
+    [index, width]
+  );
+  useEffect(() => () => cloud.dispose(), [cloud]);
+
   return (
-    <Billboard position={banner.position} follow>
+    <group position={banner.position}>
       <group ref={(el) => register(index, el)}>
         <Text
           font={FONT}
-          fontSize={3.2}
+          fontSize={4}
           letterSpacing={0.08}
-          color="#fffbe8"
-          outlineWidth={0.14}
-          outlineColor="#4a3a20"
+          color="#2f4b66"
           anchorX="center"
           anchorY="middle"
         >
@@ -114,21 +79,25 @@ function Banner({ banner, index, register }) {
         {banner.sub && (
           <Text
             font={FONT}
-            fontSize={1.35}
-            letterSpacing={0.12}
-            color="#ffe3ae"
-            outlineWidth={0.07}
-            outlineColor="#4a3a20"
+            fontSize={1.7}
+            letterSpacing={0.1}
+            color="#7a5a3c"
             anchorX="center"
             anchorY="middle"
-            position={[0, -2.6, 0]}
+            position={[0, -3.3, 0]}
           >
             {banner.sub}
           </Text>
         )}
-        <CloudBank width={width} />
+        <mesh
+          geometry={cloud}
+          material={cloudMaterial()}
+          dispose={null}
+          position={[0, -6.4, -5]}
+          scale={[width * 0.72, 19, 9]}
+        />
       </group>
-    </Billboard>
+    </group>
   );
 }
 
@@ -144,9 +113,13 @@ export default function SkyText() {
     if (!root.current?.visible) return;
 
     const t = state.clock.elapsedTime;
+    const { x, z } = state.camera.position;
     inner.current.forEach((group, i) => {
       if (!group) return;
-      group.scale.setScalar(0.75 + 0.25 * fade.current);
+      // Turned to whoever is reading, but upright, like a cloud.
+      const [bx, , bz] = BANNERS[i].position;
+      group.rotation.y = Math.atan2(x - bx, z - bz);
+      group.scale.setScalar(0.3 + 0.7 * fade.current);
       group.position.y = Math.sin(t * 0.4 + i * 1.9) * 0.9;
     });
   });
